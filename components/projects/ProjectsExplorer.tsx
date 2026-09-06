@@ -48,10 +48,17 @@ export default function ProjectsExplorer({ projects }: { projects: Project[] }) 
 
   const budgetBounds = useMemo(() => {
     if (pricedProjects.length === 0) return { min: 0, max: 500 };
-    const values = pricedProjects.map((p) => p.priceFromLakhs);
+    const froms = pricedProjects.map((p) => p.priceFromLakhs);
+    // A range project's own ceiling (priceToLakhs) is what actually makes
+    // it the most expensive listing on offer — using priceFromLakhs alone
+    // here would cap the slider at a range project's *starting* price
+    // (e.g. a "75L – 1.2Cr" listing would only ever push the max to 75),
+    // hiding everything above that from ever being filterable. Falls back
+    // to priceFromLakhs itself for a plain single-price project.
+    const highs = pricedProjects.map((p) => p.priceToLakhs ?? p.priceFromLakhs);
     return {
-      min: Math.floor(Math.min(...values) / 5) * 5,
-      max: Math.ceil(Math.max(...values) / 5) * 5,
+      min: Math.floor(Math.min(...froms) / 5) * 5,
+      max: Math.ceil(Math.max(...highs) / 5) * 5,
     };
   }, [pricedProjects]);
 
