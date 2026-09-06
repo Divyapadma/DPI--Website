@@ -67,6 +67,27 @@ export function extractMapEmbedSrc(raw: string): string {
   return (match ? match[1] : raw).trim();
 }
 
+/**
+ * A project's Walkthrough Video URL (admin-entered, ProjectForm.tsx) was
+ * being played back with a plain <video src> tag — which only ever worked
+ * for a direct file (the ImageKit .mp4 case this field was originally
+ * built for). Pasting a normal YouTube share link there (youtube.com/
+ * watch?v=..., youtu.be/..., a Shorts link, or an already-correct /embed/
+ * URL) silently failed to play, because none of those URLs point at an
+ * actual video file — YouTube only serves playable video inside its own
+ * page, which a <video> tag can't load; only an <iframe> pointed at
+ * YouTube's own /embed/VIDEO_ID URL can. Detects any of those YouTube URL
+ * shapes and returns the canonical embed URL; returns null for anything
+ * else (a direct file URL), so WalkthroughVideo.tsx knows whether to
+ * render an <iframe> or fall back to the original <video> tag.
+ */
+export function getYouTubeEmbedUrl(raw: string): string | null {
+  const match = raw
+    .trim()
+    .match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+  return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+}
+
 /** "DPI Crown Heights" -> "dpi-crown-heights". Used to auto-fill admin form slug fields. */
 export function slugify(input: string) {
   return input

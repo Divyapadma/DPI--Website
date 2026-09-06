@@ -314,10 +314,13 @@ export default function ProjectForm({ project }: { project?: Project }) {
         </div>
         <div>
           <label className={labelClass}>Walkthrough Video URL (optional)</label>
-          <p className="mb-1.5 text-xs text-taupe">A video file (.mp4) — shown as a click-to-play player.</p>
+          <p className="mb-1.5 text-xs text-taupe">
+            A YouTube link (any format — full link or youtu.be) or a direct video file (.mp4) — shown as a
+            click-to-play player.
+          </p>
           <input
             name="videoUrl"
-            placeholder="https://ik.imagekit.io/.../walkthrough.mp4"
+            placeholder="https://www.youtube.com/watch?v=... or https://ik.imagekit.io/.../walkthrough.mp4"
             defaultValue={project?.videoUrl}
             className={inputClass}
           />
