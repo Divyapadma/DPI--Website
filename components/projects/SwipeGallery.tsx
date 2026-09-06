@@ -18,27 +18,36 @@ export default function SwipeGallery({ images, alt }: { images: string[]; alt: s
     const track = trackRef.current;
     const slide = track?.children[i] as HTMLElement | undefined;
     if (!track || !slide) return;
-    // Not slide.scrollIntoView() — inside a scroll-snap-mandatory track,
-    // Chromium's scrollIntoView(inline: "center") reliably lands one full
-    // slide short of the requested target (verified: targeting slide i
-    // consistently produced slide i-1's resting scrollLeft, on every
-    // slide, every time — this is what made the desktop Next/Previous
-    // arrows look like they'd stopped doing anything, since each click
-    // was silently scrolling to the slide already on screen). Computing
-    // the centering offset ourselves and calling scrollTo() directly on
-    // the track sidesteps that interaction with snap entirely.
+    // Not slide.scrollIntoView() — see the step() comment below for why
+    // scrollIntoView is avoided inside this scroll-snap-mandatory track.
     const target = slide.offsetLeft + slide.offsetWidth / 2 - track.clientWidth / 2;
     track.scrollTo({ left: target, behavior: "smooth" });
-    // Set `active` directly here rather than waiting for onScroll to infer
-    // it — this is what actually made Next look dead after the first
-    // click. With ~3 slides visible at once at lg, centering slide 1 from
-    // slide 0 takes under a pixel of scroll; the browser doesn't fire a
-    // `scroll` event for a change that small, so onScroll's setActive
-    // never ran, `active` stayed frozen at its initial 0 forever, and
-    // every later click kept recomputing the same already-reached target.
-    // onScroll still runs for real user-driven swipes/wheel scroll below,
-    // so manual scrolling keeps the dots in sync too.
     setActive(i);
+  }
+
+  // Used by the arrow buttons (desktop/tablet, where more than one slide
+  // is visible at once) — NOT scrollToIndex. scrollToIndex jumps to a
+  // slide's *centered* position, which sounded right but wasn't: at lg,
+  // ~3 slides are visible per view, so centering slide 1 from slide 0's
+  // resting position is under a pixel of actual movement (slide 1 is
+  // already inside the initial visible set). The first Next click looked
+  // like it did nothing; only the second (0->1 already "reached", now
+  // 1->2, a full visible jump) showed any movement — reported directly:
+  // "2 baar click krna pad rha hia tab ho rha, smooth nhi hia".
+  // Stepping by a fixed distance (one slide's own width + the gap before
+  // it, measured live from the DOM) from wherever the track currently
+  // sits makes every single click — including the first — move by the
+  // same, always-visible amount, matching what "next image" actually
+  // means for a multi-per-view carousel like this one.
+  function step(direction: 1 | -1) {
+    const track = trackRef.current;
+    const first = track?.children[0] as HTMLElement | undefined;
+    const second = track?.children[1] as HTMLElement | undefined;
+    if (!track || !first) return;
+    const distance = second ? second.offsetLeft - first.offsetLeft : track.clientWidth;
+    const max = track.scrollWidth - track.clientWidth;
+    const target = Math.max(0, Math.min(max, track.scrollLeft + direction * distance));
+    track.scrollTo({ left: target, behavior: "smooth" });
   }
 
   function onScroll() {
@@ -117,14 +126,14 @@ export default function SwipeGallery({ images, alt }: { images: string[]; alt: s
           <div className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden items-center justify-between px-2 sm:flex">
             <button
               aria-label="Previous image"
-              onClick={() => scrollToIndex(Math.max(0, active - 1))}
+              onClick={() => step(-1)}
               className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border border-line bg-ivory/90 text-charcoal shadow-soft transition-colors hover:border-terracotta hover:text-terracotta"
             >
               <ChevronLeft size={18} />
             </button>
             <button
               aria-label="Next image"
-              onClick={() => scrollToIndex(Math.min(images.length - 1, active + 1))}
+              onClick={() => step(1)}
               className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border border-line bg-ivory/90 text-charcoal shadow-soft transition-colors hover:border-terracotta hover:text-terracotta"
             >
               <ChevronRight size={18} />
