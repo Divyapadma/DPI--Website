@@ -9,6 +9,19 @@ const nextConfig: NextConfig = {
     loader: "custom",
     loaderFile: "./lib/imagekit-loader.ts",
   },
+  // Old site URLs.
+  async redirects() {
+    return [
+      { source: "/agency/divya-padma-infosystem", destination: "/about", permanent: true },
+      // "infosytem" typo is intentional: it matches the old site's URL.
+      { source: "/agent/divya-padma-infosytem", destination: "/about", permanent: true },
+      { source: "/contact-us", destination: "/contact", permanent: true },
+      { source: "/get-started", destination: "/contact", permanent: true },
+      { source: "/property-type/laresidentia", destination: "/projects/la-residentia", permanent: true },
+      { source: "/category/business", destination: "/blog", permanent: true },
+      { source: "/tag/:path*", destination: "/projects", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
