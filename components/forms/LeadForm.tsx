@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Loader2, Send } from "lucide-react";
+import { sendGTMEvent } from "@next/third-parties/google";
 import { submitLead } from "@/lib/actions";
 import type { LeadPayload } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -32,9 +33,11 @@ export default function LeadForm({
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // React clears e.currentTarget once the handler awaits.
+    const formEl = e.currentTarget;
     setStatus("submitting");
 
-    const form = new FormData(e.currentTarget);
+    const form = new FormData(formEl);
     const payload: LeadPayload = {
       name: String(form.get("name") ?? ""),
       email: String(form.get("email") ?? ""),
@@ -49,7 +52,17 @@ export default function LeadForm({
     const result = await submitLead(payload);
     setStatus(result.ok ? "success" : "error");
     setFeedback(result.message);
-    if (result.ok) e.currentTarget.reset();
+    if (result.ok) {
+      // No personal data here — only which form converted.
+      sendGTMEvent({
+        event: "generate_lead",
+        form_type: formType,
+        form_location: "inline",
+        project_slug: projectSlug ?? "",
+        career_slug: careerSlug ?? "",
+      });
+      formEl.reset();
+    }
   }
 
   // text-base (16px) — not text-sm — keeps iOS Safari from auto-zooming the
