@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getImageProps } from "next/image";
 import { ChevronDown } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
@@ -29,6 +29,14 @@ interface HeroProps {
 const PHONE_MEDIA = "(max-width: 767px) and (max-resolution: 2.49dppx)";
 const OTHER_MEDIA = "(min-width: 768px), (min-resolution: 2.5dppx)";
 
+const noopSubscribe = () => () => {};
+
+/** True once the load splash (Preloader.tsx) has started revealing the page. */
+function isSplashLifting() {
+  const splash = document.querySelector(".preloader");
+  return !splash || Number(getComputedStyle(splash).opacity) < 1;
+}
+
 export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
   const { props: image } = getImageProps({
     src: fallbackImageUrl,
@@ -48,6 +56,11 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
     sizes: "130vw",
   });
 
+  // True when this mount is hydrating server HTML the visitor may already
+  // be looking at; false when arriving from another page on the site.
+  const isHydrating = useSyncExternalStore(noopSubscribe, () => false, () => true);
+  const [wasServerRendered] = useState(isHydrating);
+
   const contentRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
 
@@ -57,6 +70,11 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
   // useLayoutEffect's synchronous-before-commit cleanup guarantees — see
   // SplitHeading.tsx for the full explanation.
   useLayoutEffect(() => {
+    // On slow phones the splash is gone before this JS runs. The copy is
+    // already on screen then, so animating it in would make it vanish and
+    // come back — leave it as it is.
+    if (wasServerRendered && isSplashLifting()) return;
+
     let split: SplitText | undefined;
 
     const ctx = gsap.context(() => {
@@ -110,7 +128,7 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
       split?.revert();
       ctx.revert();
     };
-  }, []);
+  }, [wasServerRendered]);
 
   return (
     // aspect-video ties this section's height to the video's own 16:9
