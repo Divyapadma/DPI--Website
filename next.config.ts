@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
       { source: "/property-type/laresidentia", destination: "/projects/la-residentia", permanent: true },
       { source: "/category/business", destination: "/blog", permanent: true },
       { source: "/tag/:path*", destination: "/projects", permanent: true },
+      { source: "/properties", destination: "/projects", permanent: true },
+      { source: "/speak-to-an-expert", destination: "/contact", permanent: true },
+      { source: "/15-best-blogs-to-follow-about-real-estate", destination: "/blog", permanent: true },
     ];
   },
 };
