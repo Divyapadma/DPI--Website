@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     // instead of Next's built-in optimizer. See lib/imagekit-loader.ts.
     loader: "custom",
     loaderFile: "./lib/imagekit-loader.ts",
+    // 40: phone hero image (components/home/Hero.tsx); 75: everything else.
+    qualities: [40, 75],
   },
   // Old site URLs.
   async redirects() {

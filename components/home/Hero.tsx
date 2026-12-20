@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { ChevronDown } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { gsap, SplitText } from "@/lib/gsap";
@@ -14,14 +14,40 @@ interface HeroProps {
   // the ImageKit image loader (that's images-only), so videoUrl is just
   // the raw ImageKit video URL.
   videoUrl?: string;
-  // Shown as the <video>'s poster (see below) and as the outright
-  // background when videoUrl is unset. Always has a value by the time it
+  // The hero's base layer: what phones see, what shows until the video
+  // paints on larger screens, and the whole background when videoUrl is
+  // unset. Always has a value by the time it
   // gets here — getSiteSettings() falls back to the local placeholder SVG
   // itself — so no further fallback is needed in this component.
   fallbackImageUrl: string;
 }
 
+// The phone hero is tall, so object-cover draws the image much wider than
+// the screen. 1.75-2x phones need a larger file than 100vw would pick
+// (1080px), at a lower quality to keep LCP down — the dark scrim hides the
+// extra compression. 3x phones already get 1080px+ from 100vw.
+const PHONE_MEDIA = "(max-width: 767px) and (max-resolution: 2.49dppx)";
+const OTHER_MEDIA = "(min-width: 768px), (min-resolution: 2.5dppx)";
+
 export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
+  const { props: image } = getImageProps({
+    src: fallbackImageUrl,
+    alt: "",
+    fill: true,
+    loading: "eager",
+    fetchPriority: "high",
+    quality: 75,
+    sizes: "100vw",
+    className: "object-cover",
+  });
+  const { props: phoneImage } = getImageProps({
+    src: fallbackImageUrl,
+    alt: "",
+    fill: true,
+    quality: 40,
+    sizes: "130vw",
+  });
+
   const contentRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
 
@@ -107,14 +133,41 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
     // sizing this section already has for tablet+ is completely untouched.
     <section className="relative flex w-full items-center overflow-hidden py-10 sm:py-14 max-md:min-h-[560px] md:aspect-video md:max-h-[800px] md:min-h-[380px] lg:py-20">
       <div className="absolute inset-0">
-        {videoUrl ? (
+        {/* Real responsive images rather than the video's `poster`
+            attribute: this is the LCP element on phones, and a poster
+            can't be resized per screen or prioritised. Sits behind the
+            video with the same object-cover crop. */}
+        {/* React hoists these into <head>. Split by media so each screen
+            preloads only the file its <picture> branch will use. */}
+        <link
+          rel="preload"
+          as="image"
+          media={PHONE_MEDIA}
+          href={phoneImage.src}
+          imageSrcSet={phoneImage.srcSet}
+          imageSizes={phoneImage.sizes}
+          fetchPriority="high"
+        />
+        <link
+          rel="preload"
+          as="image"
+          media={OTHER_MEDIA}
+          href={image.src}
+          imageSrcSet={image.srcSet}
+          imageSizes={image.sizes}
+          fetchPriority="high"
+        />
+        <picture>
+          <source media={PHONE_MEDIA} srcSet={phoneImage.srcSet} sizes={phoneImage.sizes} />
+          <img {...image} alt="" />
+        </picture>
+        {videoUrl && (
           // autoPlay requires muted in every browser that allows it at all.
           // `loop` plays the full video through once and restarts it from
           // the beginning automatically - correct for a full-length feature
-          // video, not just a short clip. `poster` shows the (real, no
-          // dev-placeholder-text) fallback image until enough of the video
-          // has buffered to paint a frame - this is typically an 15-20MB+
-          // file, so that gap is the whole point of having a poster at all.
+          // video, not just a short clip. No `poster`: the video stays
+          // transparent until it paints a frame, so the Image above shows
+          // through while this 15-20MB+ file buffers.
           // `preload="auto"` hints the browser to start fetching
           // immediately rather than waiting for user interaction, since
           // autoplay already means it's going to need the data right away.
@@ -123,8 +176,7 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
           // (always-matching) fallback — deliberately: below md (768px,
           // matching this component's own md: breakpoint elsewhere), NO
           // source matches, so the browser never requests the video file
-          // at all and just keeps showing `poster` indefinitely, exactly
-          // like a static image. This is a real, measured ~18MB/visit
+          // at all and the Image above simply stays visible. This is a real, measured ~18MB/visit
           // saved on every phone that loads this page — mobile is most of
           // this site's traffic and most of it is on metered connections,
           // so autoplaying a video that heavy there was the single
@@ -134,7 +186,7 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
           // unavailable on this account right now — a HEAD request
           // against a `?tr=` URL returned "ik-error: ELIMIT - Video
           // transformations limit exceeded" — so a smaller mobile-specific
-          // video isn't currently an option; falling back to the poster
+          // video isn't currently an option; falling back to the still
           // image is the safe, zero-added-risk alternative until that
           // quota allows it.
           <video
@@ -143,7 +195,6 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
             loop
             playsInline
             preload="auto"
-            poster={fallbackImageUrl}
             // Tailwind's own base preflight sets `video { height: auto }`
             // to preserve intrinsic aspect ratio by default. Confirmed via
             // computed-style inspection that this rule wins over the
@@ -161,15 +212,6 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
           >
             <source media="(min-width: 768px)" src={videoUrl} type="video/mp4" />
           </video>
-        ) : (
-          <Image
-            src={fallbackImageUrl}
-            alt="DPI cinematic hero background"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
         )}
       </div>
       {/* Dark charcoal scrim, not the light cream wash this originally
