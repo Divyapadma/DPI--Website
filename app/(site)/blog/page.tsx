@@ -6,10 +6,12 @@ import BlogCard from "@/components/blog/BlogCard";
 import TiltCard from "@/components/ui/TiltCard";
 import { BentoGrid, BentoItem } from "@/components/ui/BentoGrid";
 import { getBlogPosts } from "@/lib/queries";
+import { pageUrlMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Blog",
   description: "Real estate insights and market updates from the DPI research desk.",
+  ...pageUrlMetadata("/blog"),
 };
 
 // Deliberately not force-dynamic — see app/(site)/projects/page.tsx for

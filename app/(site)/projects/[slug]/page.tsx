@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckCircle2, MapPin } from "lucide-react";
 import { getProjectBySlug } from "@/lib/queries";
+import { projectShareMetadata } from "@/lib/seo";
 import { extractMapEmbedSrc, formatProjectPrice } from "@/lib/utils";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import FadeIn from "@/components/ui/FadeIn";
@@ -32,6 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   return {
     title: project.title,
     description: project.description,
+    ...projectShareMetadata(project),
   };
 }
 

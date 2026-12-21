@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import PageHero from "@/components/ui/PageHero";
 import ProjectsExplorer from "@/components/projects/ProjectsExplorer";
 import { getProjects } from "@/lib/queries";
+import { pageUrlMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Projects",
   description: "Browse DPI's residential projects by location, price, and construction status.",
+  ...pageUrlMetadata("/projects"),
 };
 
 // Deliberately *not* force-dynamic (this page used to be, along with

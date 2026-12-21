@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getBlogPostBySlug } from "@/lib/queries";
 import RevealImage from "@/components/ui/RevealImage";
 import SplitHeading from "@/components/ui/SplitHeading";
+import { pageUrlMetadata } from "@/lib/seo";
 
 // No generateStaticParams — posts are managed live via /admin.
 // Deliberately not force-dynamic — see
@@ -12,7 +13,11 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   const { slug } = await params;
   const post = await getBlogPostBySlug(slug);
   if (!post) return {};
-  return { title: post.title, description: post.excerpt };
+  return {
+    title: post.title,
+    description: post.excerpt,
+    ...pageUrlMetadata(`/blog/${encodeURIComponent(post.slug)}`),
+  };
 }
 
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {

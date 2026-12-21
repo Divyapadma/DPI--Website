@@ -4,6 +4,7 @@ import { GoogleTagManager } from '@next/third-parties/google';
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SiteChrome from "@/components/providers/SiteChrome";
+import { SITE_OPEN_GRAPH, SITE_URL } from "@/lib/seo";
 import "../globals.css";
 
 const playfair = Playfair_Display({
@@ -18,29 +19,20 @@ const inter = Inter({
   display: "swap",
 });
 
-// Real logo (see app/icon.png, app/apple-icon.png, app/favicon.ico for the
-// generated favicon set from this same source) — used directly here rather
-// than a self-hosted copy since every other image on this site already
-// goes through ImageKit URLs via lib/imagekit-loader.ts.
-const LOGO_URL = "https://ik.imagekit.io/divyapadma07/DPI-Logo-PNG.webp";
-
 export const metadata: Metadata = {
+  // Canonicals are set per page, not here — see lib/seo.ts.
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "DPI | Discovering Landmarks, Delivering Trust",
     template: "%s | DPI",
   },
   description:
     "DPI (Divya Padma Infosystem LLP) is a real estate channel partner helping you discover and secure landmark residential projects across Greater Noida, Ghaziabad, Aligarh, and Uttarakhand, backed by transparency and trust.",
-  openGraph: {
-    title: "DPI | Discovering Landmarks, Delivering Trust",
-    description:
-      "DPI (Divya Padma Infosystem LLP) is a real estate channel partner helping you discover and secure landmark residential projects across Greater Noida, Ghaziabad, Aligarh, and Uttarakhand.",
-    images: [{ url: LOGO_URL, width: 500, height: 500, alt: "DPI — Divya Padma Infosystem LLP" }],
-  },
+  openGraph: SITE_OPEN_GRAPH,
   twitter: {
     card: "summary",
-    title: "DPI | Discovering Landmarks, Delivering Trust",
-    images: [LOGO_URL],
+    title: SITE_OPEN_GRAPH.title,
+    images: SITE_OPEN_GRAPH.images,
   },
 };
 

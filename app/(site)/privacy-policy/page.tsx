@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PageHero from "@/components/ui/PageHero";
 import { getSiteSettings } from "@/lib/queries";
+import { pageUrlMetadata } from "@/lib/seo";
 
 // Content lives in the DB (site_settings.privacy_policy, editable at
 // /admin/privacy-policy) — force-dynamic so an edit shows up immediately,
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How DPI (Divya Padma Infosystem LLP) collects, uses, and protects the information you share with us.",
+  ...pageUrlMetadata("/privacy-policy"),
 };
 
 interface PolicySection {

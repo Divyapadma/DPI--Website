@@ -7,10 +7,12 @@ import RevealImage from "@/components/ui/RevealImage";
 import CTASection from "@/components/home/CTASection";
 import WhyChooseUsPinned from "@/components/about/WhyChooseUsPinned";
 import { getSiteSettings } from "@/lib/queries";
+import { pageUrlMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "About Us",
   description: "The story and mission behind DPI, a real estate channel partner helping families find their next home.",
+  ...pageUrlMetadata("/about"),
 };
 
 // Icons are rendered here (Server Component) into JSX before being passed

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
 import StatsBar from "@/components/home/StatsBar";
 import IntroSection from "@/components/home/IntroSection";
@@ -5,6 +6,10 @@ import FeaturedProjects from "@/components/home/FeaturedProjects";
 import Testimonials from "@/components/home/Testimonials";
 import CTASection from "@/components/home/CTASection";
 import { getSiteSettings } from "@/lib/queries";
+import { pageUrlMetadata } from "@/lib/seo";
+
+// Title and description come from the layout's defaults.
+export const metadata: Metadata = pageUrlMetadata("/");
 
 // Deliberately not force-dynamic (this page used to be) — that forced a
 // live Supabase round-trip (getSiteSettings + FeaturedProjects'

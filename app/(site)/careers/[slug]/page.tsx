@@ -5,6 +5,7 @@ import { getCareerListingBySlug } from "@/lib/queries";
 import LeadForm from "@/components/forms/LeadForm";
 import FadeIn from "@/components/ui/FadeIn";
 import SplitHeading from "@/components/ui/SplitHeading";
+import { pageUrlMetadata } from "@/lib/seo";
 
 // No generateStaticParams — listings are managed live via /admin.
 // Deliberately not force-dynamic — see
@@ -14,7 +15,11 @@ export async function generateMetadata({ params }: PageProps<"/careers/[slug]">)
   const { slug } = await params;
   const job = await getCareerListingBySlug(slug);
   if (!job) return {};
-  return { title: job.title, description: job.description };
+  return {
+    title: job.title,
+    description: job.description,
+    ...pageUrlMetadata(`/careers/${encodeURIComponent(job.slug)}`),
+  };
 }
 
 export default async function CareerDetailPage({ params }: PageProps<"/careers/[slug]">) {

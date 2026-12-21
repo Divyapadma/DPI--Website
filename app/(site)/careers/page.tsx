@@ -6,10 +6,12 @@ import ScrollReveal from "@/components/ui/ScrollReveal";
 import TiltCard from "@/components/ui/TiltCard";
 import { BentoGrid, BentoItem } from "@/components/ui/BentoGrid";
 import { getCareerListings } from "@/lib/queries";
+import { pageUrlMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Careers",
   description: "Open positions at DPI — join our real estate sales and marketing team.",
+  ...pageUrlMetadata("/careers"),
 };
 
 // Deliberately not force-dynamic — see app/(site)/projects/page.tsx for

@@ -4,10 +4,12 @@ import PageHero from "@/components/ui/PageHero";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import LeadForm from "@/components/forms/LeadForm";
 import { CONTACT } from "@/components/layout/site-info";
+import { pageUrlMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Contact Us",
   description: "Get in touch with the DPI team — office locations, phone, email, and enquiry form.",
+  ...pageUrlMetadata("/contact"),
 };
 
 export default function ContactPage() {
