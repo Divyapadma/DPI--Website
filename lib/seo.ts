@@ -270,7 +270,7 @@ export function projectJsonLd(project: Project, description: string) {
       ? { "@type": "PropertyValue", name: "RERA", value: tidy(project.reraNumber) }
       : undefined,
     // DPI markets the project; it isn't the builder.
-    provider: { "@type": "RealEstateAgent", name: "Divya Padma Infosystem LLP", url: SITE_URL },
+    provider: { "@type": "Organization", name: "Divya Padma Infosystem LLP", url: SITE_URL },
   };
 
   return { breadcrumb, listing };
