@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckCircle2, MapPin } from "lucide-react";
-import { getProjectBySlug } from "@/lib/queries";
-import { projectShareMetadata } from "@/lib/seo";
+import { getProjectBySlug, getProjects } from "@/lib/queries";
+import { projectSearchMetadata, projectShareMetadata } from "@/lib/seo";
 import { extractMapEmbedSrc, formatProjectPrice } from "@/lib/utils";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import FadeIn from "@/components/ui/FadeIn";
@@ -31,8 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const project = await getProjectBySlug(slug);
   if (!project) return {};
   return {
-    title: project.title,
-    description: project.description,
+    ...projectSearchMetadata(project, await getProjects()),
     ...projectShareMetadata(project),
   };
 }
@@ -44,7 +43,8 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
 
   return (
     <>
-      <section className="relative h-[56vh] min-h-[420px] w-full overflow-hidden sm:h-[64vh] lg:h-[70vh]">
+      {/* data-project-name: the same name as the h1, read by LeadPopup. */}
+      <section data-project-name={project.title} className="relative h-[56vh] min-h-[420px] w-full overflow-hidden sm:h-[64vh] lg:h-[70vh]">
         <RevealImage
           src={project.heroImage}
           alt={project.title}

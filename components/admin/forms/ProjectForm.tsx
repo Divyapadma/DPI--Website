@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Save } from "lucide-react";
 import { createProject, updateProject } from "@/lib/mutations";
@@ -13,6 +13,10 @@ const STATUS_OPTIONS: Project["status"][] = ["upcoming", "ongoing", "completed",
 const inputClass =
   "focus-glow w-full min-h-[44px] rounded-xl border border-line bg-ivory px-4 py-2.5 text-base text-charcoal outline-none transition-colors placeholder:text-taupe/60";
 const labelClass = "mb-1.5 block text-xs uppercase tracking-[0.1em] text-taupe";
+
+function Hint({ children }: { children: ReactNode }) {
+  return <p className="mt-1.5 text-xs text-taupe">{children}</p>;
+}
 
 type PriceUnit = "L" | "Cr";
 
@@ -135,16 +139,22 @@ export default function ProjectForm({ project }: { project?: Project }) {
             <input
               name="title"
               required
+              placeholder="La Residentia (880 Sq.Ft)"
               defaultValue={project?.title}
               onChange={(e) => !slugTouched && setSlug(slugify(e.target.value))}
               className={inputClass}
             />
+            <Hint>
+              Format: Project Name (Size Sq.Ft), e.g. La Residentia (880 Sq.Ft). Shown as the page heading and in share
+              previews; the size in brackets is also used in the Google title.
+            </Hint>
           </div>
           <div>
             <label className={labelClass}>Slug (URL)</label>
             <input
               name="slug"
               required
+              placeholder="la-residentia-880-sqft"
               value={slug}
               onChange={(e) => {
                 setSlugTouched(true);
@@ -152,14 +162,37 @@ export default function ProjectForm({ project }: { project?: Project }) {
               }}
               className={inputClass}
             />
+            <Hint>
+              Lowercase letters, numbers and hyphens only, e.g. la-residentia-880-sqft. Changing it later changes the page
+              URL, so set it once.
+            </Hint>
           </div>
           <div>
             <label className={labelClass}>City</label>
-            <input name="city" required defaultValue={project?.location.city} className={inputClass} />
+            <input
+              name="city"
+              required
+              placeholder="Greater Noida West"
+              defaultValue={project?.location.city}
+              className={inputClass}
+            />
+            <Hint>
+              Used to build the Google title. Use the same spelling on every project, e.g. Greater Noida West.
+            </Hint>
           </div>
           <div>
             <label className={labelClass}>Area</label>
-            <input name="area" required defaultValue={project?.location.area} className={inputClass} />
+            <input
+              name="area"
+              required
+              placeholder="Techzone 4"
+              defaultValue={project?.location.area}
+              className={inputClass}
+            />
+            <Hint>
+              Sector or locality only, without the city, e.g. Techzone 4. Used to build the Google title, so use the same
+              spelling on every project.
+            </Hint>
           </div>
           <div>
             <label className={labelClass}>Status</label>
@@ -174,16 +207,24 @@ export default function ProjectForm({ project }: { project?: Project }) {
                 </option>
               ))}
             </select>
+            <Hint>
+              Current construction stage, e.g. ongoing. Shown on the project card and page, and used by the Projects page
+              filter.
+            </Hint>
           </div>
           <div>
             <label className={labelClass}>Configuration</label>
             <input
               name="configuration"
               required
-              placeholder="2 & 3 BHK"
+              placeholder="2 BHK + 2T"
               defaultValue={project?.configuration}
               className={inputClass}
             />
+            <Hint>
+              Used to build the Google title and description. Use the same spelling everywhere, e.g. 2 BHK + 2T. Put the
+              size in the Title, not here.
+            </Hint>
           </div>
           <div className="space-y-4 rounded-xl border border-line p-4 sm:col-span-2">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -208,6 +249,10 @@ export default function ProjectForm({ project }: { project?: Project }) {
                     <option value="Cr">Crore</option>
                   </select>
                 </div>
+                <Hint>
+                  Lowest price, number only, then pick the unit, e.g. 75 Lakh. Also used by the Projects page budget
+                  filter.
+                </Hint>
               </div>
               <div>
                 <label className={labelClass}>Max Price (optional — for a range)</label>
@@ -230,21 +275,23 @@ export default function ProjectForm({ project }: { project?: Project }) {
                     <option value="Cr">Crore</option>
                   </select>
                 </div>
+                <Hint>
+                  Highest price, e.g. 1.2 Crore, shown as a range with the starting price. Leave empty for a single price.
+                </Hint>
               </div>
             </div>
             <div>
               <label className={labelClass}>Custom Price Label (optional)</label>
-              <p className="mb-1.5 text-xs text-taupe">
-                Replaces the price shown everywhere with this exact text — e.g. &ldquo;Price on Request&rdquo;. A
-                starting price above still works for the Projects page&apos;s budget filter either way, even with a
-                label set.
-              </p>
               <input
                 placeholder="Price on Request"
                 value={priceDisplayOverride}
                 onChange={(e) => setPriceDisplayOverride(e.target.value)}
                 className={inputClass}
               />
+              <Hint>
+                Replaces the price shown everywhere with this exact text, e.g. Price on Request. A starting price above
+                still works for the budget filter.
+              </Hint>
             </div>
             <p className="text-sm text-taupe">
               Preview: <span className="font-semibold text-terracotta">{pricePreview}</span>
@@ -252,35 +299,59 @@ export default function ProjectForm({ project }: { project?: Project }) {
           </div>
           <div>
             <label className={labelClass}>RERA No. (optional)</label>
-            <input name="reraNumber" defaultValue={project?.reraNumber} className={inputClass} />
+            <input
+              name="reraNumber"
+              placeholder="UPRERAPRJ123456"
+              defaultValue={project?.reraNumber}
+              className={inputClass}
+            />
+            <Hint>
+              Official RERA number only, e.g. UPRERAPRJ123456. Leave empty if not available.
+            </Hint>
           </div>
           <div>
             <label className={labelClass}>Map Embed URL (optional)</label>
-            <p className="mb-1.5 text-xs text-taupe">
-              On Google Maps: Share &rarr; Embed a map &rarr; Copy HTML. Pasting the whole snippet is fine — only
-              the link inside it is used.
-            </p>
             <input
               name="mapEmbedUrl"
               placeholder='<iframe src="https://www.google.com/maps/embed?..."></iframe>'
               defaultValue={project?.location.mapEmbedUrl}
               className={inputClass}
             />
+            <Hint>
+              On Google Maps: Share &rarr; Embed a map &rarr; Copy HTML. Pasting the whole snippet is fine; only the link
+              inside it is used.
+            </Hint>
           </div>
         </div>
         <div>
           <label className={labelClass}>Description</label>
-          <textarea name="description" required rows={4} defaultValue={project?.description} className={inputClass} />
-        </div>
-        <label className="flex w-fit items-center gap-2 text-sm text-charcoal">
-          <input
-            type="checkbox"
-            checked={featured}
-            onChange={(e) => setFeatured(e.target.checked)}
-            className="h-4 w-4 accent-terracotta"
+          <textarea
+            name="description"
+            required
+            rows={4}
+            placeholder="La Residentia offers 2 BHK + 2T homes of 880 sq. ft. in Techzone 4, Greater Noida West, with a clubhouse and swimming pool."
+            defaultValue={project?.description}
+            className={inputClass}
           />
-          Feature on homepage
-        </label>
+          <Hint>
+            The first paragraph is used for share previews, so put the key details in the first 150 characters. Leave a
+            blank line between paragraphs.
+          </Hint>
+        </div>
+        <div>
+          <label className="flex w-fit items-center gap-2 text-sm text-charcoal">
+            <input
+              type="checkbox"
+              checked={featured}
+              onChange={(e) => setFeatured(e.target.checked)}
+              className="h-4 w-4 accent-terracotta"
+            />
+            Feature on homepage
+          </label>
+          <Hint>
+            Tick to also show this project in the homepage&apos;s featured section, e.g. for a new launch.
+          </Hint>
+        </div>
       </div>
 
       <div className="glass-card space-y-4 rounded-2xl p-6 sm:p-7">
@@ -290,9 +361,6 @@ export default function ProjectForm({ project }: { project?: Project }) {
         </p>
         <div>
           <label className={labelClass}>Hero Image URL</label>
-          <p className="mb-1.5 text-xs text-taupe">
-            An image file (.jpg, .png, .webp) — not a video. Use the Walkthrough field below for video.
-          </p>
           <input
             name="heroImage"
             required
@@ -300,10 +368,13 @@ export default function ProjectForm({ project }: { project?: Project }) {
             defaultValue={project?.heroImage}
             className={inputClass}
           />
+          <Hint>
+            ImageKit URL only, a landscape image (.jpg, .png, .webp), not a video. Used at the top of the page and as
+            the share preview image, so keep the building near the center.
+          </Hint>
         </div>
         <div>
           <label className={labelClass}>Gallery Image URLs (one per line)</label>
-          <p className="mb-1.5 text-xs text-taupe">Image files too — same rule as above.</p>
           <textarea
             name="gallery"
             rows={4}
@@ -311,19 +382,22 @@ export default function ProjectForm({ project }: { project?: Project }) {
             defaultValue={project?.gallery.join("\n")}
             className={inputClass}
           />
+          <Hint>
+            ImageKit image URLs, one per line, e.g. interiors, amenities and floor plans. Shown in the page gallery in
+            this order.
+          </Hint>
         </div>
         <div>
           <label className={labelClass}>Walkthrough Video URL (optional)</label>
-          <p className="mb-1.5 text-xs text-taupe">
-            A YouTube link (any format — full link or youtu.be) or a direct video file (.mp4) — shown as a
-            click-to-play player.
-          </p>
           <input
             name="videoUrl"
             placeholder="https://www.youtube.com/watch?v=... or https://ik.imagekit.io/.../walkthrough.mp4"
             defaultValue={project?.videoUrl}
             className={inputClass}
           />
+          <Hint>
+            A YouTube link (full or youtu.be) or a direct .mp4 link. Shown as a click-to-play player.
+          </Hint>
         </div>
         <div>
           <label className={labelClass}>Amenities (one per line)</label>
@@ -334,6 +408,9 @@ export default function ProjectForm({ project }: { project?: Project }) {
             defaultValue={project?.amenities.join("\n")}
             className={inputClass}
           />
+          <Hint>
+            One amenity per line, short names only, e.g. Clubhouse. Shown as a list on the project page.
+          </Hint>
         </div>
       </div>
 

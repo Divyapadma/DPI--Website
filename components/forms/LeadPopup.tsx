@@ -18,7 +18,6 @@ const SESSION_KEY = "dpi-lead-popup-shown"; // sessionStorage: "1"
 const EXCLUDED_ROUTES = ["/contact", "/careers", "/privacy-policy"];
 const LOOKING_FOR = ["Apartment", "Plot", "Not sure yet"];
 const CALL_TIMES = ["Morning", "Afternoon", "Evening"];
-const TITLE_SUFFIX = " | DPI"; // title template in app/(site)/layout.tsx
 const WHATSAPP_HREF = `${CONTACT.whatsappHref}?text=${encodeURIComponent("Hi, I just requested a call back on your website.")}`;
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -51,10 +50,17 @@ function parseIndianPhone(input: string) {
   return /^[6-9]\d{9}$/.test(digits) ? digits : null;
 }
 
-function subscribeToTitle(onChange: () => void) {
+// The h1's text, set as an attribute by app/(site)/projects/[slug]/page.tsx.
+const PROJECT_NAME_ATTR = "data-project-name";
+
+function subscribeToProjectName(onChange: () => void) {
   const observer = new MutationObserver(onChange);
-  observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+  observer.observe(document.body, { childList: true, subtree: true, attributeFilter: [PROJECT_NAME_ATTR] });
   return () => observer.disconnect();
+}
+
+function readProjectName() {
+  return document.querySelector(`[${PROJECT_NAME_ATTR}]`)?.getAttribute(PROJECT_NAME_ATTR) || null;
 }
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta-deep";
@@ -119,8 +125,8 @@ export default function LeadPopup({ trustLine }: { trustLine?: string }) {
   const allowed = !EXCLUDED_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
   const projectSlug = pathname.match(/^\/projects\/([^/]+)/)?.[1];
-  const title = useSyncExternalStore(subscribeToTitle, () => document.title, () => "");
-  const projectName = projectSlug && title.endsWith(TITLE_SUFFIX) ? title.slice(0, -TITLE_SUFFIX.length) : null;
+  const pageProjectName = useSyncExternalStore(subscribeToProjectName, readProjectName, () => null);
+  const projectName = projectSlug ? pageProjectName : null;
 
   // Navigated to an excluded page while open — close during render.
   if (open && !allowed) setOpen(false);
