@@ -158,7 +158,7 @@ export default function ProjectsExplorer({ projects }: { projects: Project[] }) 
         <div className="relative grid gap-8 p-7 sm:p-9 lg:grid-cols-[13rem_1fr] lg:gap-12">
           <motion.div variants={rowVariants} className="lg:pt-1">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-terracotta">Refine</p>
-            <h3 className="font-display mt-2 text-2xl leading-tight text-charcoal">Your Search</h3>
+            <h2 className="font-display mt-2 text-2xl leading-tight text-charcoal">Your Search</h2>
             <p className="mt-2 hidden text-sm leading-relaxed text-taupe lg:block">
               Narrow down by status, city, and budget.
             </p>
@@ -219,7 +219,7 @@ export default function ProjectsExplorer({ projects }: { projects: Project[] }) 
               exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.2 } }}
             >
               <TiltCard>
-                <ProjectCard project={project} />
+                <ProjectCard project={project} headingLevel="h2" />
               </TiltCard>
             </motion.div>
           ))}

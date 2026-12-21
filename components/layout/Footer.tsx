@@ -90,9 +90,9 @@ export default function Footer() {
           </div>
 
           <div className="lg:border-l lg:border-cream/10 lg:pl-10">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45 sm:tracking-[0.24em]">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45 sm:tracking-[0.24em]">
               Explore
-            </h3>
+            </h2>
             <ul className="mt-5 space-y-3">
               {EXPLORE_LINKS.map((link) => (
                 <li key={link.href}>
@@ -112,9 +112,9 @@ export default function Footer() {
           </div>
 
           <div className="lg:border-l lg:border-cream/10 lg:pl-10">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45 sm:tracking-[0.24em]">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45 sm:tracking-[0.24em]">
               Markets We Serve
-            </h3>
+            </h2>
             <ul className="mt-5 space-y-3 text-sm text-cream/70">
               {MARKETS.map((market) => (
                 <li key={market}>{market}</li>
@@ -123,9 +123,9 @@ export default function Footer() {
           </div>
 
           <div className="col-span-2 md:col-span-1 lg:border-l lg:border-cream/10 lg:pl-10">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45 sm:tracking-[0.24em]">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/45 sm:tracking-[0.24em]">
               Head Office
-            </h3>
+            </h2>
             <ul className="mt-5 space-y-4 text-sm text-cream/70">
               {/* items-start (not the default stretch) + a small icon nudge
                   — the address can wrap to two lines, so the pin aligns to

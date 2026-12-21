@@ -22,8 +22,12 @@ export default function ProjectCard({
   // card on every listing page. FeaturedProjects passes its own value
   // instead, since its bento grid's columns are a different width.
   sizes = "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw",
+  // h3 suits a card under a section h2 (home); /projects has no h2 above
+  // its cards, so it passes "h2" to avoid skipping a level.
+  headingLevel: Heading = "h3",
 }: {
   project: Project;
+  headingLevel?: "h2" | "h3";
   imageHeight?: string;
   sizes?: string;
 }) {
@@ -50,7 +54,7 @@ export default function ProjectCard({
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="font-display truncate text-xl text-charcoal">{project.title}</h3>
+            <Heading className="font-display truncate text-xl text-charcoal">{project.title}</Heading>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-taupe">
               <MapPin size={14} className="text-terracotta" />
               {project.location.area}, {project.location.city}

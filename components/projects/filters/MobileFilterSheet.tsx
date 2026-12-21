@@ -94,7 +94,7 @@ export default function MobileFilterSheet({
             </div>
 
             <div className="relative flex shrink-0 items-center justify-between px-5 pb-4 pt-2">
-              <h3 className="font-display text-xl text-charcoal">Filters</h3>
+              <h2 className="font-display text-xl text-charcoal">Filters</h2>
               <button
                 aria-label="Close filters"
                 onClick={onClose}

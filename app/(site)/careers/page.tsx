@@ -47,13 +47,13 @@ export default async function CareersPage() {
                         <span className="inline-block rounded-full border border-sage/40 px-3 py-1 text-[11px] uppercase tracking-[0.15em] text-sage">
                           {job.department}
                         </span>
-                        <h3
+                        <h2
                           className={`font-display mt-4 text-charcoal ${
                             i === 0 ? "text-2xl sm:text-3xl" : "text-lg sm:text-xl"
                           }`}
                         >
                           {job.title}
-                        </h3>
+                        </h2>
                         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-taupe">
                           <span className="flex items-center gap-1.5">
                             <MapPin size={14} className="shrink-0 text-terracotta" />

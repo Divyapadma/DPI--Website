@@ -37,7 +37,7 @@ export default function BlogCard({
         <p className="text-xs uppercase tracking-[0.2em] text-terracotta">
           {post.tags[0]} &middot; {date}
         </p>
-        <h3 className="font-display mt-3 text-lg text-charcoal sm:text-xl">{post.title}</h3>
+        <h2 className="font-display mt-3 text-lg text-charcoal sm:text-xl">{post.title}</h2>
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-taupe">{post.excerpt}</p>
         <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm text-terracotta">
           Read More <ArrowUpRight size={14} />
