@@ -320,7 +320,7 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
         </div>
       </div>
 
-      <div className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 animate-bounce text-terracotta/70 sm:bottom-8">
+      <div className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 animate-bounce text-terracotta-light/70 sm:bottom-8">
         <ChevronDown size={24} />
       </div>
     </section>
