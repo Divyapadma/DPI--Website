@@ -70,6 +70,16 @@ export default function ContactPage() {
             </li>
           </ul>
 
+          <h2 className="font-display mt-8 text-xl text-charcoal sm:mt-10 sm:text-2xl">Our Office</h2>
+          <div className="mt-4 space-y-2 text-sm text-taupe">
+            <p className="text-charcoal">Divya Padma Infosystem LLP</p>
+            <p>
+              4th Floor, Artha Mart, F-417, Tech Zone IV, Amrapali Dream Valley, Greater Noida, Uttar Pradesh 201318
+            </p>
+            <p>Office hours: Monday, Wednesday to Sunday, 10:30 AM to 6:30 PM</p>
+            <p>Tuesday: Closed</p>
+          </div>
+
           <div className="glass-card mt-8 overflow-hidden rounded-2xl sm:mt-10">
             <iframe
               title="DPI office location"
