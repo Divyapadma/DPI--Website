@@ -26,12 +26,15 @@ export const SITE_OPEN_GRAPH = {
  * A page's own canonical and og:url. Set per page, never in the layout: an
  * inherited canonical would tell Google every page is a copy of that one.
  * The site-wide Open Graph fields are repeated because Next replaces a
- * parent's `openGraph` object outright instead of merging into it.
+ * parent's `openGraph` object outright instead of merging into it; pass
+ * `share` to give a page its own title and description there and on its
+ * Twitter card.
  */
-export function pageUrlMetadata(path: string): Metadata {
+export function pageUrlMetadata(path: string, share?: { title: string; description: string }): Metadata {
   return {
     alternates: { canonical: path },
-    openGraph: { ...SITE_OPEN_GRAPH, url: path },
+    openGraph: { ...SITE_OPEN_GRAPH, ...share, url: path },
+    ...(share && { twitter: { card: "summary", ...share, images: SITE_OPEN_GRAPH.images } }),
   };
 }
 

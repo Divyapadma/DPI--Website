@@ -4,10 +4,14 @@ import ProjectsExplorer from "@/components/projects/ProjectsExplorer";
 import { getProjects } from "@/lib/queries";
 import { pageUrlMetadata } from "@/lib/seo";
 
+const TITLE = "Property Projects in Greater Noida West";
+const DESCRIPTION =
+  "Explore our property projects in Greater Noida West with configuration, size, amenities and location details. Talk to DPI for a site visit.";
+
 export const metadata: Metadata = {
-  title: "Projects",
-  description: "Browse DPI's residential projects by location, price, and construction status.",
-  ...pageUrlMetadata("/projects"),
+  title: TITLE,
+  description: DESCRIPTION,
+  ...pageUrlMetadata("/projects", { title: `${TITLE} | DPI`, description: DESCRIPTION }),
 };
 
 // Deliberately *not* force-dynamic (this page used to be, along with

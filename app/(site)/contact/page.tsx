@@ -6,10 +6,14 @@ import LeadForm from "@/components/forms/LeadForm";
 import { CONTACT } from "@/components/layout/site-info";
 import { pageUrlMetadata } from "@/lib/seo";
 
+const TITLE = "Contact Us | Techzone 4, Greater Noida West";
+const DESCRIPTION =
+  "Talk to a DPI property advisor or book a site visit. Office in Techzone 4, Greater Noida West. Call or WhatsApp us.";
+
 export const metadata: Metadata = {
-  title: "Contact Us",
-  description: "Get in touch with the DPI team — office locations, phone, email, and enquiry form.",
-  ...pageUrlMetadata("/contact"),
+  title: TITLE,
+  description: DESCRIPTION,
+  ...pageUrlMetadata("/contact", { title: `${TITLE} | DPI`, description: DESCRIPTION }),
 };
 
 export default function ContactPage() {

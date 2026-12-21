@@ -8,8 +8,16 @@ import CTASection from "@/components/home/CTASection";
 import { getSiteSettings } from "@/lib/queries";
 import { pageUrlMetadata } from "@/lib/seo";
 
-// Title and description come from the layout's defaults.
-export const metadata: Metadata = pageUrlMetadata("/");
+const TITLE = "Property in Greater Noida West, Jewar & Uttarakhand | DPI";
+const DESCRIPTION =
+  "Divya Padma Infosystem (DPI) is a real estate channel partner helping you buy flats and plots in Greater Noida West, Jewar and Uttarakhand.";
+
+export const metadata: Metadata = {
+  // Absolute: the title already ends in "| DPI", so skip the layout's template.
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  ...pageUrlMetadata("/", { title: TITLE, description: DESCRIPTION }),
+};
 
 // Deliberately not force-dynamic (this page used to be) — that forced a
 // live Supabase round-trip (getSiteSettings + FeaturedProjects'
