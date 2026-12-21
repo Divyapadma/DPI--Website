@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckCircle2, MapPin } from "lucide-react";
 import { getProjectBySlug, getProjects } from "@/lib/queries";
-import { projectSearchMetadata, projectShareMetadata } from "@/lib/seo";
+import { jsonLdScript, projectJsonLd, projectSearchMetadata, projectShareMetadata } from "@/lib/seo";
 import { extractMapEmbedSrc, formatProjectPrice } from "@/lib/utils";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import FadeIn from "@/components/ui/FadeIn";
@@ -40,6 +40,9 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
+
+  const { description } = projectSearchMetadata(project, await getProjects());
+  const { breadcrumb, listing } = projectJsonLd(project, description);
 
   return (
     <>
@@ -182,6 +185,8 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
           </FadeIn>
         </div>
       </section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(breadcrumb)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(listing)} />
     </>
   );
 }

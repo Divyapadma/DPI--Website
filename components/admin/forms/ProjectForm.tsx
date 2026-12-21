@@ -6,7 +6,7 @@ import { Loader2, Save } from "lucide-react";
 import { createProject, updateProject } from "@/lib/mutations";
 import type { ProjectInput } from "@/lib/mappers";
 import type { Project } from "@/lib/types";
-import { formatProjectPrice, slugify } from "@/lib/utils";
+import { DEFAULT_PROJECT_STATE, formatProjectPrice, PROJECT_STATES, slugify } from "@/lib/utils";
 
 const STATUS_OPTIONS: Project["status"][] = ["upcoming", "ongoing", "completed", "ready-to-move"];
 
@@ -103,6 +103,7 @@ export default function ProjectForm({ project }: { project?: Project }) {
       title: String(form.get("title") ?? ""),
       city: String(form.get("city") ?? ""),
       area: String(form.get("area") ?? ""),
+      state: String(form.get("state") || DEFAULT_PROJECT_STATE),
       mapEmbedUrl: String(form.get("mapEmbedUrl") ?? "") || undefined,
       status,
       priceFromLakhs,
@@ -193,6 +194,21 @@ export default function ProjectForm({ project }: { project?: Project }) {
               Sector or locality only, without the city, e.g. Techzone 4. Used to build the Google title, so use the same
               spelling on every project.
             </Hint>
+          </div>
+          <div>
+            <label className={labelClass}>State</label>
+            <select
+              name="state"
+              defaultValue={project?.location.state || DEFAULT_PROJECT_STATE}
+              className={inputClass}
+            >
+              {PROJECT_STATES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            <Hint>Select the state where this project is located. Used for search engines.</Hint>
           </div>
           <div>
             <label className={labelClass}>Status</label>

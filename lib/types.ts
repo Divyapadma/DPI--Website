@@ -7,6 +7,7 @@ export type ProjectStatus = "upcoming" | "ongoing" | "completed" | "ready-to-mov
 export interface ProjectLocation {
   city: string;
   area: string;
+  state?: string; // empty means DEFAULT_PROJECT_STATE (lib/utils.ts)
   mapEmbedUrl?: string;
 }
 

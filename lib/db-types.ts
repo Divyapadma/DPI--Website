@@ -10,6 +10,7 @@ export interface ProjectRow {
   title: string;
   city: string;
   area: string;
+  state?: string | null; // absent until supabase/add-project-state.sql has been run
   map_embed_url: string | null;
   status: ProjectStatus;
   price_from_lakhs: number | null;

@@ -88,6 +88,9 @@ export function getYouTubeEmbedUrl(raw: string): string | null {
   return match ? `https://www.youtube.com/embed/${match[1]}` : null;
 }
 
+export const PROJECT_STATES = ["Uttar Pradesh", "Uttarakhand"];
+export const DEFAULT_PROJECT_STATE = PROJECT_STATES[0];
+
 /** "DPI Crown Heights" -> "dpi-crown-heights". Used to auto-fill admin form slug fields. */
 export function slugify(input: string) {
   return input

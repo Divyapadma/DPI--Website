@@ -14,6 +14,7 @@ export function rowToProject(row: ProjectRow): Project {
     location: {
       city: row.city,
       area: row.area,
+      state: row.state ?? undefined,
       mapEmbedUrl: row.map_embed_url ?? undefined,
     },
     status: row.status,
@@ -37,6 +38,7 @@ export interface ProjectInput {
   title: string;
   city: string;
   area: string;
+  state: string;
   mapEmbedUrl?: string;
   status: Project["status"];
   priceFromLakhs?: number;
@@ -58,6 +60,7 @@ export function projectInputToRow(input: ProjectInput) {
     title: input.title,
     city: input.city,
     area: input.area,
+    state: input.state,
     map_embed_url: input.mapEmbedUrl || null,
     status: input.status,
     price_from_lakhs: input.priceFromLakhs ?? null,

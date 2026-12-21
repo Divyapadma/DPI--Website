@@ -30,7 +30,9 @@ export const NAV_LINKS = [
 ];
 
 export const CONTACT = {
-  address: "Artha Mart, 4th Floor F-417, Techzone 4, Greater Noida West",
+  // Same wording as the Google Business Profile.
+  address:
+    "4th Floor, Artha Mart, F-417, Tech Zone IV, Amrapali Dream Valley, Greater Noida, Uttar Pradesh 201318",
   phone: "+91 92209 07340",
   phoneHref: "tel:+919220907340",
   email: "info@divyapadma.com",

@@ -33,6 +33,26 @@ function friendlyDbError(error: { code?: string; message: string }, entity: stri
 // Projects
 // ---------------------------------------------------------------------
 
+/**
+ * Saves a project row. If the database has no `state` column yet
+ * (supabase/add-project-state.sql not run), saves again without it, so the
+ * form keeps working either way.
+ */
+async function saveProjectRow(
+  row: ReturnType<typeof projectInputToRow>,
+  save: (row: Partial<ReturnType<typeof projectInputToRow>>) => PromiseLike<{ error: { code?: string; message: string } | null }>
+) {
+  const { error } = await save(row);
+  // PGRST204: the API doesn't know the column. 42703: Postgres itself doesn't.
+  const isStateMissing = (error?.code === "PGRST204" || error?.code === "42703") && /\bstate\b/.test(error.message);
+  if (!isStateMissing) return error;
+
+  console.warn("[saveProjectRow] projects.state doesn't exist; saved without it. Run supabase/add-project-state.sql.");
+  const withoutState: Partial<typeof row> = { ...row };
+  delete withoutState.state;
+  return (await save(withoutState)).error;
+}
+
 export async function createProject(input: ProjectInput): Promise<MutationResult> {
   const session = await requireAdminSession();
   if (!session.ok) return session;
@@ -40,7 +60,7 @@ export async function createProject(input: ProjectInput): Promise<MutationResult
   const admin = getSupabaseAdmin();
   if (!admin) return { ok: false, message: "Supabase isn't configured yet." };
 
-  const { error } = await admin.from("projects").insert(projectInputToRow(input));
+  const error = await saveProjectRow(projectInputToRow(input), (row) => admin.from("projects").insert(row));
   if (error) return { ok: false, message: friendlyDbError(error, "project") };
 
   revalidatePath("/admin/projects");
@@ -56,7 +76,9 @@ export async function updateProject(id: string, input: ProjectInput): Promise<Mu
   const admin = getSupabaseAdmin();
   if (!admin) return { ok: false, message: "Supabase isn't configured yet." };
 
-  const { error } = await admin.from("projects").update(projectInputToRow(input)).eq("id", id);
+  const error = await saveProjectRow(projectInputToRow(input), (row) =>
+    admin.from("projects").update(row).eq("id", id)
+  );
   if (error) return { ok: false, message: friendlyDbError(error, "project") };
 
   revalidatePath("/admin/projects");

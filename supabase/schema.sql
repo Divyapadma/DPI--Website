@@ -14,6 +14,7 @@ create table if not exists public.projects (
   title             text not null,
   city              text not null,
   area              text not null,
+  state             text default 'Uttar Pradesh',
   map_embed_url     text,
   status            text not null check (status in ('upcoming', 'ongoing', 'completed', 'ready-to-move')),
   -- Nullable, not required — a project can rely entirely on
@@ -34,11 +35,12 @@ create table if not exists public.projects (
   created_at        timestamptz not null default now()
 );
 
--- Catches up a projects table created before flexible pricing existed
+-- Catches up a projects table created before flexible pricing or state existed
 -- (this project's own live table included) — a no-op on a fresh install,
 -- since both are already reflected in the create table above.
 alter table public.projects alter column price_from_lakhs drop not null;
 alter table public.projects add column if not exists price_display_override text;
+alter table public.projects add column if not exists state text default 'Uttar Pradesh';
 
 alter table public.projects enable row level security;
 

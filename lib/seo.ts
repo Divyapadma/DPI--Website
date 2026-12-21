@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { Project } from "./types";
+import { DEFAULT_PROJECT_STATE } from "./utils";
 
 export const SITE_URL = "https://www.divyapadma.com";
 
@@ -186,4 +187,91 @@ export function projectShareMetadata(project: Project): Metadata {
     openGraph: { type: "website", siteName: SITE_NAME, url: path, title, description, images },
     twitter: { card: "summary_large_image", title, description, images },
   };
+}
+
+/** JSON-LD for an inline script: "<" is escaped so no field can close the tag. */
+export function jsonLdScript(data: object) {
+  return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
+}
+
+/** Bedrooms and square feet, each only when the admin's text gives one clear number. */
+function projectHome(project: Project) {
+  const { size, configuration } = searchFields(project);
+  const bhkCount = configuration.match(/BHK/gi)?.length ?? 0;
+  const bedrooms = bhkCount === 1 ? configuration.match(/^(\d+)\s*BHK/i)?.[1] : undefined;
+  const squareFeet = size.match(/^(\d[\d,]*(?:\.\d+)?)\s*sq(?:uare)?\.?\s*(?:ft|feet|foot)\.?$/i)?.[1];
+
+  // Plots and shops aren't homes, and a villa isn't an apartment.
+  let type = "Place";
+  if (/\b(?:villas?|houses?|floors?)\b/i.test(configuration)) type = "Accommodation";
+  else if (bhkCount > 0 || /\b(?:apartments?|flats?|studios?)\b/i.test(configuration)) type = "Apartment";
+  if (type === "Place") return { "@type": type };
+
+  return {
+    "@type": type,
+    numberOfBedrooms: bedrooms ? Number(bedrooms) : undefined,
+    floorSize: squareFeet
+      ? { "@type": "QuantitativeValue", value: Number(squareFeet.replace(/,/g, "")), unitCode: "FTK" }
+      : undefined,
+  };
+}
+
+/**
+ * Breadcrumb and listing JSON-LD for a project page. Everything comes from the
+ * project's own fields; an empty one is left out (JSON.stringify drops
+ * undefined). `description` is the page's meta description.
+ */
+export function projectJsonLd(project: Project, description: string) {
+  const url = `${SITE_URL}/projects/${encodeURIComponent(project.slug)}`;
+  const name = tidy(project.title) || searchFields(project).name;
+  const area = tidy(project.location.area);
+  const city = tidy(project.location.city);
+  const image = shareImage(project.heroImage, name);
+  const price = project.priceFromLakhs;
+  // A label like "Price on Request" keeps the number off the page, so keep it out of here too.
+  const isPriceHidden = Boolean(project.priceDisplayOverride) && !/\d/.test(project.priceDisplayOverride ?? "");
+
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Home", item: SITE_URL },
+      { name: "Projects", item: `${SITE_URL}/projects` },
+      { name, item: url },
+    ].map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })),
+  };
+
+  const listing = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name,
+    url,
+    description: description || undefined,
+    image: image === LOGO_IMAGE ? undefined : image.url,
+    // schema.org has no address on a listing, only on the place it's about.
+    about: {
+      ...projectHome(project),
+      address:
+        area || city
+          ? {
+              "@type": "PostalAddress",
+              streetAddress: area || undefined,
+              addressLocality: city || undefined,
+              addressRegion: tidy(project.location.state) || DEFAULT_PROJECT_STATE,
+              addressCountry: "IN",
+            }
+          : undefined,
+    },
+    offers:
+      price && price > 0 && !isPriceHidden
+        ? { "@type": "Offer", price: Math.round(price * 100_000), priceCurrency: "INR" }
+        : undefined,
+    identifier: tidy(project.reraNumber)
+      ? { "@type": "PropertyValue", name: "RERA", value: tidy(project.reraNumber) }
+      : undefined,
+    // DPI markets the project; it isn't the builder.
+    provider: { "@type": "RealEstateAgent", name: "Divya Padma Infosystem LLP", url: SITE_URL },
+  };
+
+  return { breadcrumb, listing };
 }
