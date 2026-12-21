@@ -98,6 +98,9 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
           type: "words, chars",
           wordsClass: "hero-word",
           charsClass: "hero-char",
+          // By default SplitText puts aria-label on its target, which isn't
+          // allowed on a plain span. The h1 below carries the label instead.
+          aria: "none",
         });
         gsap.set(split.chars, { yPercent: 120, opacity: 0 });
       }
@@ -271,14 +274,19 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
             mobile rather than another flat floor, and reads meaningfully
             bigger/bolder than before without inheriting anything from the
             desktop value. */}
-        <h1 className="font-display max-w-full text-[clamp(2.25rem,6vw,5.25rem)] leading-[1.05] text-cream break-words max-md:text-[clamp(2.5rem,10vw,3.25rem)] max-md:leading-[1.08]">
+        {/* Screen readers get the whole headline once, from this label; the
+            visual spans inside are hidden from them. */}
+        <h1
+          aria-label="Discovering Landmarks, Delivering Trust."
+          className="font-display max-w-full text-[clamp(2.25rem,6vw,5.25rem)] leading-[1.05] text-cream break-words max-md:text-[clamp(2.5rem,10vw,3.25rem)] max-md:leading-[1.08]"
+        >
           {/* Split separately from the accent line below: SplitText wraps
               each character in its own span, which breaks background-clip
               gradient text (the gradient has nothing of its own left to
               clip to once the glyphs move into child elements) — so the
               gradient phrase gets a simple fade/rise instead of a letter
               reveal. */}
-          <span ref={headlineRef}>Discovering Landmarks,</span>{" "}
+          <span ref={headlineRef} aria-hidden="true">Discovering Landmarks,</span>{" "}
           {/* text-gradient-on-dark, not the shared text-terracotta-gradient:
               that gradient's darkest stop (terracotta-deep) measures ~2:1
               against this scrim — this dark-background variant bounds every
@@ -288,7 +296,10 @@ export default function Hero({ videoUrl, fallbackImageUrl }: HeroProps) {
               quieter than it does large on desktop, so the glow gives it
               back some presence instead of it just sitting flat next to
               the line above. */}
-          <span className="hero-accent text-gradient-on-dark max-md:[text-shadow:0_0_24px_rgba(219,160,128,0.45)]">
+          <span
+            aria-hidden="true"
+            className="hero-accent text-gradient-on-dark max-md:[text-shadow:0_0_24px_rgba(219,160,128,0.45)]"
+          >
             Delivering Trust.
           </span>
         </h1>
