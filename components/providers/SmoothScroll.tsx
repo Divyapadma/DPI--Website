@@ -18,6 +18,9 @@ export default function SmoothScroll() {
       duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      // Lenis handles in-page #links itself; otherwise a click made while
+      // it is still easing gets undone and the page stops short.
+      anchors: true,
     });
 
     lenis.on("scroll", ScrollTrigger.update);
