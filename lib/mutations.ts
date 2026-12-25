@@ -44,6 +44,13 @@ async function saveProjectRow(
 ) {
   const { error } = await save(row);
   // PGRST204: the API doesn't know the column. 42703: Postgres itself doesn't.
+  // 23514: the status check doesn't allow "under-construction" yet
+  // (supabase/add-under-construction-status.sql not run); "ongoing" is the
+  // same stage, so save that instead.
+  if (error?.code === "23514" && row.status === "under-construction" && /status/.test(error.message)) {
+    console.warn("[saveProjectRow] status 'under-construction' not allowed yet; saved as 'ongoing'. Run supabase/add-under-construction-status.sql.");
+    return saveProjectRow({ ...row, status: "ongoing" }, save);
+  }
   const isStateMissing = (error?.code === "PGRST204" || error?.code === "42703") && /\bstate\b/.test(error.message);
   if (!isStateMissing) return error;
 

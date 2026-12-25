@@ -6,6 +6,7 @@ import RevealImage from "@/components/ui/RevealImage";
 
 const STATUS_LABEL: Record<Project["status"], string> = {
   upcoming: "Upcoming",
+  "under-construction": "Under Construction",
   ongoing: "Under Construction",
   completed: "Completed",
   "ready-to-move": "Ready to Move",

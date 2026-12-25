@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, MapPin } from "lucide-react";
 import { getProjectBySlug, getProjects } from "@/lib/queries";
 import { jsonLdScript, projectJsonLd, projectSearchMetadata, projectShareMetadata } from "@/lib/seo";
-import { extractMapEmbedSrc, formatProjectPrice } from "@/lib/utils";
+import { extractMapEmbedSrc, formatProjectPrice, sameStage } from "@/lib/utils";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import FadeIn from "@/components/ui/FadeIn";
 import RevealImage from "@/components/ui/RevealImage";
@@ -163,7 +163,7 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-taupe">Status</dt>
-                  <dd className="text-right text-charcoal capitalize">{project.status.replace(/-/g, " ")}</dd>
+                  <dd className="text-right text-charcoal capitalize">{sameStage(project.status).replace(/-/g, " ")}</dd>
                 </div>
                 {project.reraNumber && (
                   <div className="flex justify-between gap-3">

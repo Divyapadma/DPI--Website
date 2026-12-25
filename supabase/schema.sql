@@ -16,7 +16,7 @@ create table if not exists public.projects (
   area              text not null,
   state             text default 'Uttar Pradesh',
   map_embed_url     text,
-  status            text not null check (status in ('upcoming', 'ongoing', 'completed', 'ready-to-move')),
+  status            text not null check (status in ('upcoming', 'under-construction', 'ongoing', 'completed', 'ready-to-move')),
   -- Nullable, not required — a project can rely entirely on
   -- price_display_override ("Price on Request") with no numeric price at
   -- all. See lib/utils.ts formatProjectPrice() for how these three

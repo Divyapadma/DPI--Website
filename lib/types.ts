@@ -2,7 +2,9 @@
 // the Supabase tables to take — keep in sync with the DB schema once it
 // exists (see lib/supabase.ts for the client setup).
 
-export type ProjectStatus = "upcoming" | "ongoing" | "completed" | "ready-to-move";
+// "ongoing" is the older value for the same stage as "under-construction";
+// both are kept so existing rows still work. See sameStage() in lib/utils.ts.
+export type ProjectStatus = "upcoming" | "under-construction" | "ongoing" | "completed" | "ready-to-move";
 
 export interface ProjectLocation {
   city: string;

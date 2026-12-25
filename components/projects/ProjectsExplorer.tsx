@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { RotateCcw, SlidersHorizontal, Sparkles } from "lucide-react";
 import type { Project, ProjectStatus } from "@/lib/types";
-import { formatINR } from "@/lib/utils";
+import { formatINR, sameStage } from "@/lib/utils";
 import ProjectCard from "@/components/projects/ProjectCard";
 import TiltCard from "@/components/ui/TiltCard";
 import { ButtonLink } from "@/components/ui/Button";
@@ -69,7 +69,7 @@ export default function ProjectsExplorer({ projects }: { projects: Project[] }) 
   const filtered = useMemo(() => {
     return projects.filter((p) => {
       if (city !== "all" && p.location.city !== city) return false;
-      if (status !== "all" && p.status !== status) return false;
+      if (status !== "all" && sameStage(p.status) !== sameStage(status)) return false;
       // A project with no numeric price (relying entirely on a custom
       // label) can't be judged against a budget — never excluded by this
       // filter rather than treated as "always over budget".

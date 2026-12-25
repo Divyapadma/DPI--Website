@@ -8,7 +8,7 @@ import type { ProjectInput } from "@/lib/mappers";
 import type { Project } from "@/lib/types";
 import { DEFAULT_PROJECT_STATE, formatProjectPrice, PROJECT_STATES, slugify } from "@/lib/utils";
 
-const STATUS_OPTIONS: Project["status"][] = ["upcoming", "ongoing", "completed", "ready-to-move"];
+const STATUS_OPTIONS: Project["status"][] = ["upcoming", "under-construction", "ongoing", "completed", "ready-to-move"];
 
 const inputClass =
   "focus-glow w-full min-h-[44px] rounded-xl border border-line bg-ivory px-4 py-2.5 text-base text-charcoal outline-none transition-colors placeholder:text-taupe/60";
@@ -219,12 +219,12 @@ export default function ProjectForm({ project }: { project?: Project }) {
             >
               {STATUS_OPTIONS.map((s) => (
                 <option key={s} value={s}>
-                  {s.replace(/-/g, " ")}
+                  {s === "ongoing" ? "ongoing (same as under construction)" : s.replace(/-/g, " ")}
                 </option>
               ))}
             </select>
             <Hint>
-              Current construction stage, e.g. ongoing. Shown on the project card and page, and used by the Projects page
+              Current construction stage, e.g. under construction. Shown on the project card and page, and used by the Projects page
               filter.
             </Hint>
           </div>

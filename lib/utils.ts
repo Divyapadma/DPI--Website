@@ -1,4 +1,5 @@
 import { type ClassValue, clsx } from "clsx";
+import type { ProjectStatus } from "./types";
 
 /** Merge conditional class names. (Kept minimal — add tailwind-merge later if class conflicts appear.) */
 export function cn(...inputs: ClassValue[]) {
@@ -86,6 +87,11 @@ export function getYouTubeEmbedUrl(raw: string): string | null {
     .trim()
     .match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
   return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+}
+
+/** Treats the older "ongoing" as "under-construction", the same stage. */
+export function sameStage(status: ProjectStatus): ProjectStatus {
+  return status === "ongoing" ? "under-construction" : status;
 }
 
 export const PROJECT_STATES = ["Uttar Pradesh", "Uttarakhand"];
