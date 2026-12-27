@@ -29,6 +29,8 @@ export function rowToProject(row: ProjectRow): Project {
     amenities: row.amenities ?? [],
     reraNumber: row.rera_number ?? undefined,
     featured: row.featured,
+    seoTitle: row.seo_title ?? undefined,
+    seoDescription: row.seo_description ?? undefined,
   };
 }
 
@@ -52,6 +54,8 @@ export interface ProjectInput {
   amenities: string[];
   reraNumber?: string;
   featured: boolean;
+  seoTitle?: string;
+  seoDescription?: string;
 }
 
 export function projectInputToRow(input: ProjectInput) {
@@ -74,6 +78,8 @@ export function projectInputToRow(input: ProjectInput) {
     amenities: input.amenities,
     rera_number: input.reraNumber || null,
     featured: input.featured,
+    seo_title: input.seoTitle || null,
+    seo_description: input.seoDescription || null,
   };
 }
 
@@ -161,6 +167,8 @@ export function rowToSiteSettings(row: SiteSettingsRow): SiteSettings {
     stats: row.stats,
     privacyPolicy: row.privacy_policy ?? "",
     aboutStoryImageUrl: row.about_story_image_url ?? undefined,
+    homeSeoTitle: row.home_seo_title ?? undefined,
+    homeSeoDescription: row.home_seo_description ?? undefined,
   };
 }
 
@@ -175,6 +183,8 @@ export interface SiteSettingsInput {
   stats: StatItem[];
   privacyPolicy: string;
   aboutStoryImageUrl?: string;
+  homeSeoTitle?: string;
+  homeSeoDescription?: string;
 }
 
 export function siteSettingsInputToRow(input: SiteSettingsInput) {
@@ -185,6 +195,8 @@ export function siteSettingsInputToRow(input: SiteSettingsInput) {
     stats: input.stats,
     privacy_policy: input.privacyPolicy || null,
     about_story_image_url: input.aboutStoryImageUrl || null,
+    home_seo_title: input.homeSeoTitle || null,
+    home_seo_description: input.homeSeoDescription || null,
     updated_at: new Date().toISOString(),
   };
 }

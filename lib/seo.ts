@@ -171,12 +171,13 @@ function shareImage(heroImage: string | null | undefined, alt: string) {
   return { url: `${url.href}${url.search ? "&" : "?"}${resize}`, width: 1200, height: 630, alt };
 }
 
-/** Canonical, Open Graph and Twitter card for a project, all from its own fields. */
+/** Canonical, Open Graph and Twitter card for a project, all from its own fields (SEO fields first). */
 export function projectShareMetadata(project: Project): Metadata {
   const path = `/projects/${encodeURIComponent(project.slug)}`;
   const { area, city } = project.location;
-  const title = project.title?.trim() || SITE_OPEN_GRAPH.title;
+  const title = project.seoTitle?.trim() || project.title?.trim() || SITE_OPEN_GRAPH.title;
   const description =
+    project.seoDescription?.trim() ||
     summarize(project.description ?? "") ||
     [project.configuration, area, city].filter(Boolean).join(", ") ||
     SITE_OPEN_GRAPH.description;

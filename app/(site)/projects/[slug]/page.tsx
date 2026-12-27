@@ -30,8 +30,12 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) return {};
+  const search = projectSearchMetadata(project, await getProjects());
+  const seoTitle = project.seoTitle?.trim();
   return {
-    ...projectSearchMetadata(project, await getProjects()),
+    // An SEO title from admin is used exactly as written, so no " | DPI" template.
+    title: seoTitle ? { absolute: seoTitle } : search.title,
+    description: project.seoDescription?.trim() || search.description,
     ...projectShareMetadata(project),
   };
 }

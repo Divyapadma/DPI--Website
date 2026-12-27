@@ -39,6 +39,10 @@ export interface Project {
   amenities: string[];
   reraNumber?: string;
   featured?: boolean;
+  // Optional; when set they replace the automatic Google title/description
+  // and share preview text. See app/(site)/projects/[slug]/page.tsx.
+  seoTitle?: string;
+  seoDescription?: string;
 }
 
 export interface BlogPost {
@@ -100,6 +104,10 @@ export interface SiteSettings {
   // Shown in the About page's "Our Story" section. Falls back to the
   // local placeholder SVG when unset.
   aboutStoryImageUrl?: string;
+  // Optional; when set they replace the homepage's default title and
+  // description (search and share previews). See app/(site)/page.tsx.
+  homeSeoTitle?: string;
+  homeSeoDescription?: string;
 }
 
 // Shape written to this project's own Supabase "leads" table.

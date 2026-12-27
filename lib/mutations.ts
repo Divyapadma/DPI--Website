@@ -34,12 +34,25 @@ function friendlyDbError(error: { code?: string; message: string }, entity: stri
 // ---------------------------------------------------------------------
 
 /**
- * Saves a project row. If the database has no `state` column yet
- * (supabase/add-project-state.sql not run), saves again without it, so the
- * form keeps working either way.
+ * Columns added by later SQL files in supabase/. Until a file has been run
+ * the column is missing and a save that names it fails, so it's left out.
+ */
+const OPTIONAL_COLUMNS = ["state", "seo_title", "seo_description", "home_seo_title", "home_seo_description"];
+
+/** The optional column a "no such column" error names, if it's one of ours. */
+function missingOptionalColumn(error: { code?: string; message: string } | null, row: object) {
+  // PGRST204: the API doesn't know the column. 42703: Postgres itself doesn't.
+  if (error?.code !== "PGRST204" && error?.code !== "42703") return undefined;
+  return OPTIONAL_COLUMNS.find((column) => column in row && new RegExp(`\\b${column}\\b`).test(error.message));
+}
+
+/**
+ * Saves a project row. If the database is missing an optional column (see
+ * OPTIONAL_COLUMNS), saves again without it, so the form keeps working
+ * either way.
  */
 async function saveProjectRow(
-  row: ReturnType<typeof projectInputToRow>,
+  row: Partial<ReturnType<typeof projectInputToRow>>,
   save: (row: Partial<ReturnType<typeof projectInputToRow>>) => PromiseLike<{ error: { code?: string; message: string } | null }>
 ) {
   const { error } = await save(row);
@@ -51,13 +64,13 @@ async function saveProjectRow(
     console.warn("[saveProjectRow] status 'under-construction' not allowed yet; saved as 'ongoing'. Run supabase/add-under-construction-status.sql.");
     return saveProjectRow({ ...row, status: "ongoing" }, save);
   }
-  const isStateMissing = (error?.code === "PGRST204" || error?.code === "42703") && /\bstate\b/.test(error.message);
-  if (!isStateMissing) return error;
+  const missing = missingOptionalColumn(error, row);
+  if (!missing) return error;
 
-  console.warn("[saveProjectRow] projects.state doesn't exist; saved without it. Run supabase/add-project-state.sql.");
-  const withoutState: Partial<typeof row> = { ...row };
-  delete withoutState.state;
-  return (await save(withoutState)).error;
+  console.warn(`[saveProjectRow] projects.${missing} doesn't exist; saved without it. Run its file in supabase/.`);
+  const rest: Partial<typeof row> = { ...row };
+  delete rest[missing as keyof typeof row];
+  return saveProjectRow(rest, save);
 }
 
 export async function createProject(input: ProjectInput): Promise<MutationResult> {
@@ -242,7 +255,15 @@ export async function updateSiteSettings(input: SiteSettingsInput): Promise<Muta
   const admin = getSupabaseAdmin();
   if (!admin) return { ok: false, message: "Supabase isn't configured yet." };
 
-  const { error } = await admin.from("site_settings").upsert(siteSettingsInputToRow(input));
+  let row: Partial<ReturnType<typeof siteSettingsInputToRow>> = siteSettingsInputToRow(input);
+  let { error } = await admin.from("site_settings").upsert(row);
+  // Same as saveProjectRow: leave out an optional column that isn't there yet.
+  for (let missing = missingOptionalColumn(error, row); missing; missing = missingOptionalColumn(error, row)) {
+    console.warn(`[updateSiteSettings] site_settings.${missing} doesn't exist; saved without it. Run its file in supabase/.`);
+    row = { ...row };
+    delete row[missing as keyof typeof row];
+    ({ error } = await admin.from("site_settings").upsert(row));
+  }
   if (error) return { ok: false, message: `Couldn't save settings: ${error.message}` };
 
   revalidatePath("/admin/settings");

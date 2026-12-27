@@ -24,6 +24,9 @@ export interface ProjectRow {
   amenities: string[];
   rera_number: string | null;
   featured: boolean;
+  // Absent until supabase/add-seo-fields.sql has been run.
+  seo_title?: string | null;
+  seo_description?: string | null;
   created_at: string;
 }
 
@@ -60,5 +63,8 @@ export interface SiteSettingsRow {
   stats: { value: string; label: string }[];
   privacy_policy: string | null;
   about_story_image_url: string | null;
+  // Absent until supabase/add-seo-fields.sql has been run.
+  home_seo_title?: string | null;
+  home_seo_description?: string | null;
   updated_at: string;
 }

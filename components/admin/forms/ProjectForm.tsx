@@ -6,6 +6,7 @@ import { Loader2, Save } from "lucide-react";
 import { createProject, updateProject } from "@/lib/mutations";
 import type { ProjectInput } from "@/lib/mappers";
 import type { Project } from "@/lib/types";
+import CharCount from "./CharCount";
 import { DEFAULT_PROJECT_STATE, formatProjectPrice, PROJECT_STATES, slugify } from "@/lib/utils";
 
 const STATUS_OPTIONS: Project["status"][] = ["upcoming", "under-construction", "ongoing", "completed", "ready-to-move"];
@@ -66,6 +67,8 @@ export default function ProjectForm({ project }: { project?: Project }) {
   const [priceToAmount, setPriceToAmount] = useState(initialTo.amount);
   const [priceToUnit, setPriceToUnit] = useState<PriceUnit>(initialTo.unit);
   const [priceDisplayOverride, setPriceDisplayOverride] = useState(project?.priceDisplayOverride ?? "");
+  const [seoTitle, setSeoTitle] = useState(project?.seoTitle ?? "");
+  const [seoDescription, setSeoDescription] = useState(project?.seoDescription ?? "");
 
   const priceFromLakhs = amountUnitToLakhs(priceFromAmount, priceFromUnit);
   const priceToLakhs = amountUnitToLakhs(priceToAmount, priceToUnit);
@@ -117,6 +120,8 @@ export default function ProjectForm({ project }: { project?: Project }) {
       amenities: lines("amenities"),
       reraNumber: String(form.get("reraNumber") ?? "") || undefined,
       featured,
+      seoTitle: seoTitle.trim() || undefined,
+      seoDescription: seoDescription.trim() || undefined,
     };
 
     const result = project ? await updateProject(project.id, input) : await createProject(input);
@@ -352,6 +357,35 @@ export default function ProjectForm({ project }: { project?: Project }) {
           <Hint>
             The first paragraph is used for share previews, so put the key details in the first 150 characters. Leave a
             blank line between paragraphs.
+          </Hint>
+        </div>
+        <div>
+          <label className={labelClass}>SEO Title</label>
+          <input
+            value={seoTitle}
+            onChange={(e) => setSeoTitle(e.target.value)}
+            placeholder="La Residentia 2 BHK, 880 sq. ft. in Techzone 4, Greater Noida | DPI"
+            className={inputClass}
+          />
+          <CharCount text={seoTitle} guide={60} />
+          <Hint>
+            Optional. The page title shown in Google and in share previews, used exactly as written. Leave blank to
+            build it automatically from the title, configuration, area and city. Aim for about 60 characters.
+          </Hint>
+        </div>
+        <div>
+          <label className={labelClass}>SEO Description</label>
+          <textarea
+            value={seoDescription}
+            onChange={(e) => setSeoDescription(e.target.value)}
+            rows={3}
+            placeholder="2 BHK + 2T homes of 880 sq. ft. at La Residentia, Techzone 4, Greater Noida West. Talk to DPI for details and a site visit."
+            className={inputClass}
+          />
+          <CharCount text={seoDescription} guide={155} />
+          <Hint>
+            Optional. The summary shown under the title in Google and in share previews. Leave blank to build it
+            automatically. Aim for about 155 characters. The text on the project page doesn&apos;t change.
           </Hint>
         </div>
         <div>

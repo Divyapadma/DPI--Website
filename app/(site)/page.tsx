@@ -13,12 +13,18 @@ const TITLE = "Property in Greater Noida West, Jewar & Uttarakhand | DPI";
 const DESCRIPTION =
   "Divya Padma Infosystem (DPI) is a real estate channel partner helping you buy flats and plots in Greater Noida West, Jewar and Uttarakhand.";
 
-export const metadata: Metadata = {
-  // Absolute: the title already ends in "| DPI", so skip the layout's template.
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  ...pageUrlMetadata("/", { title: TITLE, description: DESCRIPTION }),
-};
+// Admin Settings can replace both; empty fields keep the defaults above.
+export async function generateMetadata(): Promise<Metadata> {
+  const { homeSeoTitle, homeSeoDescription } = await getSiteSettings();
+  const title = homeSeoTitle?.trim() || TITLE;
+  const description = homeSeoDescription?.trim() || DESCRIPTION;
+  return {
+    // Absolute: the title already ends in "| DPI", so skip the layout's template.
+    title: { absolute: title },
+    description,
+    ...pageUrlMetadata("/", { title, description }),
+  };
+}
 
 const BUSINESS_JSON_LD = {
   "@context": "https://schema.org",

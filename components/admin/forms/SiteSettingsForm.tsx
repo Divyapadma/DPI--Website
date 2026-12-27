@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Clapperboard, Loader2, Save } from "lucide-react";
 import { updateSiteSettings } from "@/lib/mutations";
+import CharCount from "./CharCount";
 import type { SiteSettings, StatItem } from "@/lib/types";
 
 const inputClass =
@@ -24,6 +25,8 @@ export default function SiteSettingsForm({ settings }: { settings: SiteSettings 
   const [heroFallbackImageUrl, setHeroFallbackImageUrl] = useState(settings.heroFallbackImageUrl ?? "");
   const [aboutStoryImageUrl, setAboutStoryImageUrl] = useState(settings.aboutStoryImageUrl ?? "");
   const [stats, setStats] = useState<StatItem[]>(() => withFourSlots(settings.stats));
+  const [homeSeoTitle, setHomeSeoTitle] = useState(settings.homeSeoTitle ?? "");
+  const [homeSeoDescription, setHomeSeoDescription] = useState(settings.homeSeoDescription ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -48,6 +51,8 @@ export default function SiteSettingsForm({ settings }: { settings: SiteSettings 
       stats: stats.map((s) => ({ value: s.value.trim(), label: s.label.trim() })),
       privacyPolicy: settings.privacyPolicy,
       aboutStoryImageUrl: aboutStoryImageUrl.trim() || undefined,
+      homeSeoTitle: homeSeoTitle.trim() || undefined,
+      homeSeoDescription: homeSeoDescription.trim() || undefined,
     });
     setSubmitting(false);
 
@@ -133,6 +138,32 @@ export default function SiteSettingsForm({ settings }: { settings: SiteSettings 
             </div>
           ))}
         </div>
+      </div>
+
+      <div className="border-t border-line pt-6">
+        <h3 className="text-sm font-medium text-charcoal">Homepage SEO</h3>
+        <p className="mt-1 text-xs text-taupe">
+          Optional. What Google and share previews show for the homepage. Leave a field blank to keep the default.
+        </p>
+        <label className={`${labelClass} mt-4`}>Homepage SEO Title</label>
+        <input
+          placeholder="Property in Greater Noida West, Jewar & Uttarakhand | DPI"
+          value={homeSeoTitle}
+          onChange={(e) => setHomeSeoTitle(e.target.value)}
+          className={inputClass}
+        />
+        <CharCount text={homeSeoTitle} guide={60} />
+        <p className="mt-1 text-xs text-taupe">Used exactly as written. Aim for about 60 characters.</p>
+        <label className={`${labelClass} mt-4`}>Homepage Meta Description</label>
+        <textarea
+          rows={3}
+          placeholder="Divya Padma Infosystem (DPI) is a real estate channel partner helping you buy flats and plots in Greater Noida West, Jewar and Uttarakhand."
+          value={homeSeoDescription}
+          onChange={(e) => setHomeSeoDescription(e.target.value)}
+          className={inputClass}
+        />
+        <CharCount text={homeSeoDescription} guide={155} />
+        <p className="mt-1 text-xs text-taupe">The summary shown under the title in Google. Aim for about 155 characters.</p>
       </div>
 
       <div>

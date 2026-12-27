@@ -209,5 +209,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     stats: settings.stats.length > 0 ? settings.stats : fallback.stats,
     privacyPolicy: settings.privacyPolicy || fallback.privacyPolicy,
     aboutStoryImageUrl: settings.aboutStoryImageUrl || fallback.aboutStoryImageUrl,
+    homeSeoTitle: settings.homeSeoTitle,
+    homeSeoDescription: settings.homeSeoDescription,
   };
 }

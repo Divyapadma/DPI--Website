@@ -34,6 +34,8 @@ export default function PrivacyPolicyForm({ settings }: { settings: SiteSettings
       stats: settings.stats,
       privacyPolicy: content,
       aboutStoryImageUrl: settings.aboutStoryImageUrl,
+      homeSeoTitle: settings.homeSeoTitle,
+      homeSeoDescription: settings.homeSeoDescription,
     });
     setSubmitting(false);
 

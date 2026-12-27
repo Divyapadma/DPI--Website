@@ -32,6 +32,8 @@ create table if not exists public.projects (
   amenities         text[] not null default '{}',
   rera_number       text,
   featured          boolean not null default false,
+  seo_title         text, -- optional, replaces the automatic Google title
+  seo_description   text, -- optional, replaces the automatic meta description
   created_at        timestamptz not null default now()
 );
 
@@ -133,6 +135,8 @@ create table if not exists public.site_settings (
   stats                     jsonb not null default '[]'::jsonb, -- [{ "value": "6+", "label": "Cities Present" }, ...]
   privacy_policy            text, -- "## Heading" lines + blank-line-separated paragraphs, see app/(site)/privacy-policy/page.tsx
   about_story_image_url     text, -- About page's "Our Story" section image
+  home_seo_title            text, -- optional, replaces the homepage's default title
+  home_seo_description      text, -- optional, replaces the homepage's default meta description
   updated_at                timestamptz not null default now(),
   constraint site_settings_singleton check (id = 1)
 );
