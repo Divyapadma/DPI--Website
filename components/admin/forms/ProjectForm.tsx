@@ -2,12 +2,14 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Save } from "lucide-react";
+import { Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { createProject, updateProject } from "@/lib/mutations";
 import type { ProjectInput } from "@/lib/mappers";
-import type { Project } from "@/lib/types";
+import type { Project, ProjectFaq } from "@/lib/types";
 import CharCount from "./CharCount";
 import { DEFAULT_PROJECT_STATE, formatProjectPrice, PROJECT_STATES, slugify } from "@/lib/utils";
+
+const MAX_FAQS = 10;
 
 const STATUS_OPTIONS: Project["status"][] = ["upcoming", "under-construction", "ongoing", "completed", "ready-to-move"];
 
@@ -69,6 +71,11 @@ export default function ProjectForm({ project }: { project?: Project }) {
   const [priceDisplayOverride, setPriceDisplayOverride] = useState(project?.priceDisplayOverride ?? "");
   const [seoTitle, setSeoTitle] = useState(project?.seoTitle ?? "");
   const [seoDescription, setSeoDescription] = useState(project?.seoDescription ?? "");
+  const [faqs, setFaqs] = useState<ProjectFaq[]>(project?.faqs ?? []);
+
+  function updateFaq(index: number, key: keyof ProjectFaq, value: string) {
+    setFaqs((prev) => prev.map((f, i) => (i === index ? { ...f, [key]: value } : f)));
+  }
 
   const priceFromLakhs = amountUnitToLakhs(priceFromAmount, priceFromUnit);
   const priceToLakhs = amountUnitToLakhs(priceToAmount, priceToUnit);
@@ -122,6 +129,10 @@ export default function ProjectForm({ project }: { project?: Project }) {
       featured,
       seoTitle: seoTitle.trim() || undefined,
       seoDescription: seoDescription.trim() || undefined,
+      // Items missing a question or an answer are dropped.
+      faqs: faqs
+        .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
+        .filter((f) => f.question && f.answer),
     };
 
     const result = project ? await updateProject(project.id, input) : await createProject(input);
@@ -462,6 +473,57 @@ export default function ProjectForm({ project }: { project?: Project }) {
             One amenity per line, short names only, e.g. Clubhouse. Shown as a list on the project page.
           </Hint>
         </div>
+      </div>
+
+      <div className="glass-card space-y-4 rounded-2xl p-6 sm:p-7">
+        <h2 className="font-display text-lg text-charcoal">FAQs</h2>
+        <p className="text-xs text-taupe">
+          Optional, up to {MAX_FAQS}. Shown as a &ldquo;Frequently Asked Questions&rdquo; section on the project page.
+          Items with an empty question or answer aren&apos;t saved.
+        </p>
+        {faqs.map((faq, i) => (
+          <div key={i} className="space-y-3 rounded-xl border border-line p-4">
+            <div>
+              <label className={labelClass}>Question {i + 1}</label>
+              <input
+                value={faq.question}
+                onChange={(e) => updateFaq(i, "question", e.target.value)}
+                placeholder="What is the price range?"
+                className={inputClass}
+              />
+              <Hint>Short questions people really ask, e.g. What is the price range? Is it RERA registered?</Hint>
+            </div>
+            <div>
+              <label className={labelClass}>Answer {i + 1}</label>
+              <textarea
+                value={faq.answer}
+                onChange={(e) => updateFaq(i, "answer", e.target.value)}
+                rows={3}
+                placeholder="2 BHK homes start at ₹71 Lakh. Talk to DPI for the latest price sheet."
+                className={inputClass}
+              />
+              <Hint>Keep answers factual and up to date, and change them when prices or status change.</Hint>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFaqs((prev) => prev.filter((_, j) => j !== i))}
+              className="inline-flex min-h-[44px] items-center gap-2 text-sm text-taupe transition-colors hover:text-red-500"
+            >
+              <Trash2 size={16} />
+              Remove
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          disabled={faqs.length >= MAX_FAQS}
+          onClick={() => setFaqs((prev) => [...prev, { question: "", answer: "" }])}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line px-5 py-2 text-sm text-charcoal transition-colors hover:border-terracotta hover:text-terracotta disabled:opacity-50"
+        >
+          <Plus size={16} />
+          Add FAQ
+        </button>
+        {faqs.length >= MAX_FAQS && <Hint>That&apos;s the maximum of {MAX_FAQS} FAQs.</Hint>}
       </div>
 
       {error && <p className="text-sm text-red-500">{error}</p>}

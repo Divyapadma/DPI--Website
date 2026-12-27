@@ -13,6 +13,11 @@ export interface ProjectLocation {
   mapEmbedUrl?: string;
 }
 
+export interface ProjectFaq {
+  question: string;
+  answer: string;
+}
+
 export interface Project {
   id: string;
   slug: string;
@@ -43,6 +48,8 @@ export interface Project {
   // and share preview text. See app/(site)/projects/[slug]/page.tsx.
   seoTitle?: string;
   seoDescription?: string;
+  // Shown as an FAQ section on the project page; empty means no section.
+  faqs?: ProjectFaq[];
 }
 
 export interface BlogPost {

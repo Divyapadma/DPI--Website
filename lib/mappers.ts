@@ -4,7 +4,15 @@
 // a raw DB row.
 
 import type { BlogPostRow, CareerListingRow, ProjectRow, SiteSettingsRow } from "./db-types";
-import type { BlogPost, CareerListing, Project, SiteSettings, StatItem } from "./types";
+import type { BlogPost, CareerListing, Project, ProjectFaq, SiteSettings, StatItem } from "./types";
+
+/** Keeps only FAQ items with both a question and an answer. */
+export function cleanFaqs(faqs: unknown): ProjectFaq[] {
+  if (!Array.isArray(faqs)) return [];
+  return faqs
+    .map((f) => ({ question: String(f?.question ?? "").trim(), answer: String(f?.answer ?? "").trim() }))
+    .filter((f) => f.question && f.answer);
+}
 
 export function rowToProject(row: ProjectRow): Project {
   return {
@@ -31,6 +39,7 @@ export function rowToProject(row: ProjectRow): Project {
     featured: row.featured,
     seoTitle: row.seo_title ?? undefined,
     seoDescription: row.seo_description ?? undefined,
+    faqs: cleanFaqs(row.faqs),
   };
 }
 
@@ -56,6 +65,7 @@ export interface ProjectInput {
   featured: boolean;
   seoTitle?: string;
   seoDescription?: string;
+  faqs: ProjectFaq[];
 }
 
 export function projectInputToRow(input: ProjectInput) {
@@ -80,6 +90,7 @@ export function projectInputToRow(input: ProjectInput) {
     featured: input.featured,
     seo_title: input.seoTitle || null,
     seo_description: input.seoDescription || null,
+    faqs: input.faqs.length > 0 ? cleanFaqs(input.faqs) : null,
   };
 }
 

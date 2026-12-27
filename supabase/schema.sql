@@ -34,6 +34,7 @@ create table if not exists public.projects (
   featured          boolean not null default false,
   seo_title         text, -- optional, replaces the automatic Google title
   seo_description   text, -- optional, replaces the automatic meta description
+  faqs              jsonb, -- optional, [{ "question": "...", "answer": "..." }, ...]
   created_at        timestamptz not null default now()
 );
 

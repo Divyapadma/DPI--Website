@@ -27,6 +27,8 @@ export interface ProjectRow {
   // Absent until supabase/add-seo-fields.sql has been run.
   seo_title?: string | null;
   seo_description?: string | null;
+  // Absent until supabase/add-project-faqs.sql has been run.
+  faqs?: { question: string; answer: string }[] | null;
   created_at: string;
 }
 

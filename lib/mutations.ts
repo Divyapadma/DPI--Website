@@ -37,7 +37,7 @@ function friendlyDbError(error: { code?: string; message: string }, entity: stri
  * Columns added by later SQL files in supabase/. Until a file has been run
  * the column is missing and a save that names it fails, so it's left out.
  */
-const OPTIONAL_COLUMNS = ["state", "seo_title", "seo_description", "home_seo_title", "home_seo_description"];
+const OPTIONAL_COLUMNS = ["state", "seo_title", "seo_description", "faqs", "home_seo_title", "home_seo_description"];
 
 /** The optional column a "no such column" error names, if it's one of ours. */
 function missingOptionalColumn(error: { code?: string; message: string } | null, row: object) {

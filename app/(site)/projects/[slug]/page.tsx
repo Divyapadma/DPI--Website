@@ -10,6 +10,7 @@ import RevealImage from "@/components/ui/RevealImage";
 import SplitHeading from "@/components/ui/SplitHeading";
 import SwipeGallery from "@/components/projects/SwipeGallery";
 import WalkthroughVideo from "@/components/projects/WalkthroughVideo";
+import ProjectFaqs from "@/components/projects/ProjectFaqs";
 import LeadForm from "@/components/forms/LeadForm";
 
 // No generateStaticParams — projects are managed live via /admin. A slug
@@ -136,6 +137,13 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
               )}
             </div>
           </ScrollReveal>
+
+          {project.faqs && project.faqs.length > 0 && (
+            <ScrollReveal>
+              <h2 className="font-display text-2xl text-charcoal">Frequently Asked Questions</h2>
+              <ProjectFaqs faqs={project.faqs} />
+            </ScrollReveal>
+          )}
         </div>
 
         <div className="lg:col-span-1">
