@@ -93,7 +93,7 @@ export default function SwipeGallery({ images, alt }: { images: string[]; alt: s
           >
             <RevealImage
               src={img}
-              alt={`${alt} gallery ${i + 1}`}
+              alt={`${alt} - photo ${i + 1}`}
               fill
               // Matches this slide's own width classes above
               // (w-[82%]/sm:w-[46%]/lg:w-[32%]) — without it, every

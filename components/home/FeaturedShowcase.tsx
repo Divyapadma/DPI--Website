@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import type { Project } from "@/lib/types";
-import { formatProjectPrice } from "@/lib/utils";
+import { formatProjectPrice, projectCardAlt } from "@/lib/utils";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 
 // Desktop-only (lg+) Featured Projects: one hero card on the left and the
@@ -34,7 +34,7 @@ function HeroCard({ project, sizes }: { project: Project; sizes: string }) {
     >
       <Image
         src={project.heroImage}
-        alt={`${project.title}, ${place(project)}`}
+        alt={projectCardAlt(project)}
         fill
         sizes={sizes}
         className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -73,7 +73,7 @@ function SideCard({ project }: { project: Project }) {
       <div className="relative w-2/5 shrink-0 overflow-hidden bg-line">
         <Image
           src={project.heroImage}
-          alt={`${project.title}, ${place(project)}`}
+          alt={projectCardAlt(project)}
           fill
           sizes="(min-width: 1280px) 200px, 16vw"
           className="object-cover transition-transform duration-700 group-hover:scale-105"

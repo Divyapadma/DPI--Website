@@ -196,7 +196,7 @@ export default function MobileNavDrawer({
               <Link href="/" onClick={onClose} className="flex min-w-0 items-center gap-2.5">
                 <Image
                   src={LOGO_URL}
-                  alt="DPI"
+                  alt="Divya Padma Infosystem LLP logo"
                   width={293}
                   height={251}
                   // unoptimized — local path, custom loader returns it

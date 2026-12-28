@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, MapPin } from "lucide-react";
 import { getProjectBySlug, getProjects } from "@/lib/queries";
 import { jsonLdScript, projectJsonLd, projectSearchMetadata, projectShareMetadata } from "@/lib/seo";
-import { extractMapEmbedSrc, formatProjectPrice, sameStage } from "@/lib/utils";
+import { extractMapEmbedSrc, formatProjectPrice, projectGalleryAltBase, projectHeroAlt, sameStage } from "@/lib/utils";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import FadeIn from "@/components/ui/FadeIn";
 import RevealImage from "@/components/ui/RevealImage";
@@ -67,7 +67,7 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
       <section data-project-name={project.title} className="relative h-[56vh] min-h-[420px] w-full overflow-hidden sm:h-[64vh] lg:h-[70vh]">
         <RevealImage
           src={project.heroImage}
-          alt={project.title}
+          alt={projectHeroAlt(project)}
           fill
           priority
           sizes="100vw"
@@ -99,14 +99,14 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
           {project.videoUrl && (
             <ScrollReveal>
               <h2 className="font-display text-2xl text-charcoal">Walkthrough</h2>
-              <WalkthroughVideo videoUrl={project.videoUrl} posterImage={project.heroImage} alt={project.title} />
+              <WalkthroughVideo videoUrl={project.videoUrl} posterImage={project.heroImage} alt={projectHeroAlt(project)} />
             </ScrollReveal>
           )}
 
           {project.gallery.length > 0 && (
             <ScrollReveal>
               <h2 className="font-display text-2xl text-charcoal">Gallery</h2>
-              <SwipeGallery images={project.gallery} alt={project.title} />
+              <SwipeGallery images={project.gallery} alt={projectGalleryAltBase(project)} />
             </ScrollReveal>
           )}
 

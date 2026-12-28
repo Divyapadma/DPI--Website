@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import type { Project } from "@/lib/types";
-import { formatProjectPrice } from "@/lib/utils";
+import { formatProjectPrice, projectCardAlt } from "@/lib/utils";
 import RevealImage from "@/components/ui/RevealImage";
 
 const STATUS_LABEL: Record<Project["status"], string> = {
@@ -40,7 +40,7 @@ export default function ProjectCard({
       <div className="relative">
         <RevealImage
           src={project.heroImage}
-          alt={project.title}
+          alt={projectCardAlt(project)}
           fill
           sizes={sizes}
           wrapperClassName={`${imageHeight} w-full`}

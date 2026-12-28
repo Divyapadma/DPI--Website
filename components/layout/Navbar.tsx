@@ -140,7 +140,7 @@ export default function Navbar() {
         <Link href="/" className="shrink-0">
           <Image
             src={LOGO_URL}
-            alt="DPI — Divya Padma Infosystem LLP"
+            alt="Divya Padma Infosystem LLP logo"
             width={293}
             height={251}
             priority

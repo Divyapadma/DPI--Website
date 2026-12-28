@@ -43,7 +43,7 @@ export default function Preloader() {
       <style>{CSS}</style>
       <div className="preloader-logo">
         {/* unoptimized — local path, custom loader returns it unchanged regardless of width (see Navbar.tsx). */}
-        <Image src={LOGO_URL} alt="DPI — Divya Padma Infosystem LLP" width={293} height={251} priority unoptimized className="h-24 w-auto sm:h-28" />
+        <Image src={LOGO_URL} alt="Divya Padma Infosystem LLP logo" width={293} height={251} priority unoptimized className="h-24 w-auto sm:h-28" />
       </div>
       <div className="preloader-line mt-4 h-[2px] w-24 origin-left bg-terracotta" />
     </div>

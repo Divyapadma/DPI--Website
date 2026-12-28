@@ -107,3 +107,40 @@ export function slugify(input: string) {
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
 }
+
+// ---------------------------------------------------------------------
+// Image alt text, built from the project's own fields. Empty fields are
+// left out; anything past 124 characters is cut at a word boundary.
+// ---------------------------------------------------------------------
+
+type AltProject = { title: string; configuration?: string; location: { area?: string; city?: string } };
+
+const clean = (v?: string) => (v ?? "").trim();
+const placeOf = (p: AltProject) => [clean(p.location.area), clean(p.location.city)].filter(Boolean).join(", ");
+
+function capAlt(text: string, max = 124): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  return cut.slice(0, cut.lastIndexOf(" ")).replace(/(\s+(in|and|&))?[\s,-]*$/, "");
+}
+
+/** "{Title}, {configuration} apartments in {Area}, {City}" */
+export function projectHeroAlt(p: AltProject): string {
+  const title = clean(p.title);
+  const config = clean(p.configuration);
+  const place = placeOf(p);
+  if (config) return capAlt(`${title}, ${config} apartments${place ? ` in ${place}` : ""}`);
+  return capAlt(place ? `${title} in ${place}` : title);
+}
+
+/** "{Title} {configuration}, {Area}, {City}"; the gallery adds " - photo {n}". */
+export function projectGalleryAltBase(p: AltProject): string {
+  const name = [clean(p.title), clean(p.configuration)].filter(Boolean).join(" ");
+  // 112 leaves room for " - photo NN" within 124.
+  return capAlt([name, placeOf(p)].filter(Boolean).join(", "), 112);
+}
+
+/** "{Title}, {Area}, {City}" */
+export function projectCardAlt(p: AltProject): string {
+  return capAlt([clean(p.title), placeOf(p)].filter(Boolean).join(", "));
+}
