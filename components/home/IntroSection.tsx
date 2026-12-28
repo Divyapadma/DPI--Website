@@ -12,7 +12,7 @@ const POINTS = [
 
 export default function IntroSection() {
   return (
-    <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:gap-14 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:px-10 lg:py-24">
+    <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:gap-14 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:px-10 lg:pt-24 lg:pb-14">
       {/* Full-bleed within its own column — sharp edges, no rounded-corner
           "framed photo" treatment, confident enough to run edge-to-edge.
           A floating credential card overlaps its corner instead, the way
