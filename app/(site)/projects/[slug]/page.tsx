@@ -11,6 +11,8 @@ import SplitHeading from "@/components/ui/SplitHeading";
 import SwipeGallery from "@/components/projects/SwipeGallery";
 import WalkthroughVideo from "@/components/projects/WalkthroughVideo";
 import ProjectFaqs from "@/components/projects/ProjectFaqs";
+import ProjectCard from "@/components/projects/ProjectCard";
+import TiltCard from "@/components/ui/TiltCard";
 import LeadForm from "@/components/forms/LeadForm";
 
 // No generateStaticParams — projects are managed live via /admin. A slug
@@ -46,7 +48,17 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
 
-  const { description } = projectSearchMetadata(project, await getProjects());
+  const allProjects = await getProjects();
+  const { description } = projectSearchMetadata(project, allProjects);
+  // Up to 3 other projects: same area and city first, then same city, then
+  // the rest, each group in the listing's own order (newest first).
+  const sameCity = (p: typeof project) => p.location.city.trim().toLowerCase() === project.location.city.trim().toLowerCase();
+  const sameArea = (p: typeof project) => sameCity(p) && p.location.area.trim().toLowerCase() === project.location.area.trim().toLowerCase();
+  const nearness = (p: typeof project) => (sameArea(p) ? 0 : sameCity(p) ? 1 : 2);
+  const otherProjects = allProjects
+    .filter((p) => p.slug !== project.slug)
+    .sort((a, b) => nearness(a) - nearness(b))
+    .slice(0, 3);
   const { breadcrumb, listing } = projectJsonLd(project, description);
 
   return (
@@ -197,6 +209,21 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
           </FadeIn>
         </div>
       </section>
+
+      {otherProjects.length > 0 && (
+        <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-6 sm:pb-20 lg:px-10">
+          <ScrollReveal>
+            <h2 className="font-display text-2xl text-charcoal">Other Projects by DPI</h2>
+            <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {otherProjects.map((p) => (
+                <TiltCard key={p.slug}>
+                  <ProjectCard project={p} />
+                </TiltCard>
+              ))}
+            </div>
+          </ScrollReveal>
+        </section>
+      )}
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(breadcrumb)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(listing)} />
     </>
